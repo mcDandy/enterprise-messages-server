@@ -50,6 +50,26 @@ class KeyRotationServiceUnitTest {
     private KeyRotationService keyRotationService;
 
     @Test
+    void rotationQueuesANewKeyForASingleChannelMember() {
+        ChannelMember member = new ChannelMember();
+        member.setUserId(7L);
+        when(channelMemberRepository.findByChannelId(10L)).thenReturn(List.of(member));
+        when(appUserRepository.existsById(7L)).thenReturn(true);
+        when(appUserRepository.findById(7L)).thenReturn(Optional.of(user(7L, "user7")));
+        when(channelKeyRepository.save(any(ChannelKey.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(userQueue.enqueueForUser(anyLong(), any(byte[].class))).thenReturn(1L);
+
+        keyRotationService.rotateAndDistributeKey(10L, 1L, "admin", Map.of(7L, new byte[]{7}));
+
+        ArgumentCaptor<byte[]> frameCaptor = ArgumentCaptor.forClass(byte[].class);
+        verify(userQueue).enqueueForUser(eq(7L), frameCaptor.capture());
+        Packet queued = packetCodec.decode(ByteBuffer.wrap(frameCaptor.getValue()));
+        assertEquals(PacketType.UNICAST_KEY_ROTATION.getCode(), queued.getType());
+        verify(channelKeyRepository).save(any(ChannelKey.class));
+    }
+
+    @Test
     void rotationCreatesOneVersionAndQueuesRecipientSpecificCiphertexts() {
         ChannelMember member2 = new ChannelMember();
         member2.setUserId(2L);

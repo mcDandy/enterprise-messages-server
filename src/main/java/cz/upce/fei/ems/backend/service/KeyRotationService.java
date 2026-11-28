@@ -72,9 +72,6 @@ public class KeyRotationService {
         Set<Long> channelMemberIds = channelMemberRepository.findByChannelId(channelId).stream()
                 .map(ChannelMember::getUserId)
                 .collect(Collectors.toSet());
-        if (channelMemberIds.size() <= 1) {
-            return;
-        }
         if (!channelMemberIds.equals(ciphertextsByUserId.keySet())) {
             throw new IllegalArgumentException("Key envelope recipients do not match channel membership.");
         }

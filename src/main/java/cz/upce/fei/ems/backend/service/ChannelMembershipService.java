@@ -129,9 +129,7 @@ public class ChannelMembershipService {
         ensureServerMembership(channel, targetUserId);
         saveChannelMembership(channelId, targetUserId);
 
-        if (envelopeUserIds.size() > 1) {
-            distributeKeyForMembershipChange(channelId, adminUsername, ciphertexts);
-        }
+        distributeKeyForMembershipChange(channelId, adminUsername, ciphertexts);
     }
 
     /**
@@ -171,7 +169,7 @@ public class ChannelMembershipService {
         channelMemberRepository.delete(target);
         channelMemberRepository.flush();
 
-        if (expectedRecipientIds.size() > 1) {
+        if (!expectedRecipientIds.isEmpty()) {
             distributeKeyForMembershipChange(channelId, adminUsername, ciphertexts);
         }
     }

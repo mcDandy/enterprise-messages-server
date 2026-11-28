@@ -53,7 +53,7 @@ public class ChannelService {
     }
 
     /**
-     * Creates a channel for a server administrator, adds the creator as its first member, and starts key rotation.
+     * Creates a channel for a server administrator and adds the creator as its first member.
      *
      * @param serverId parent server
      * @param request validated channel properties

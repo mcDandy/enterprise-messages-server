@@ -77,6 +77,25 @@ class ChannelMembershipServiceUnitTest {
     }
 
     @Test
+    void addMemberRotatesKeyWhenItIsTheOnlyChannelMember() {
+        AppUser target = new AppUser();
+        target.setId(2L);
+        when(channelRepository.findById(1L)).thenReturn(Optional.of(channel));
+        when(serverService.isUserAdmin(10L, "admin")).thenReturn(true);
+        when(channelMemberRepository.findByChannelId(1L)).thenReturn(List.of());
+        when(appUserRepository.findById(2L)).thenReturn(Optional.of(target));
+        when(serverMemberRepository.existsByServerIdAndUserId(10L, 2L)).thenReturn(true);
+        AppUser admin = new AppUser();
+        admin.setId(99L);
+        when(appUserRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
+
+        channelMembershipService.addMemberWithKeyEnvelopes(
+                1L, List.of(envelope(2L, "Ag==")), "admin");
+
+        verify(keyRotationService).rotateAndDistributeKey(eq(1L), eq(99L), eq("admin"), anyMap());
+    }
+
+    @Test
     void testAddMemberForbidden() {
         when(channelRepository.findById(1L)).thenReturn(Optional.of(channel));
         when(serverService.isUserAdmin(10L, "user")).thenReturn(false);
@@ -86,7 +105,7 @@ class ChannelMembershipServiceUnitTest {
     }
 
     @Test
-    void testRemoveMemberSuccess() {
+    void removingMemberRotatesKeyWhenOneMemberRemains() {
         when(channelRepository.findById(1L)).thenReturn(Optional.of(channel));
         when(serverService.isUserAdmin(10L, "admin")).thenReturn(true);
         ChannelMember member = new ChannelMember();
@@ -94,12 +113,16 @@ class ChannelMembershipServiceUnitTest {
         ChannelMember remainingMembership = new ChannelMember();
         remainingMembership.setUserId(3L);
         when(channelMemberRepository.findByChannelId(1L)).thenReturn(List.of(member, remainingMembership));
+        AppUser admin = new AppUser();
+        admin.setId(99L);
+        admin.setUsername("admin");
+        when(appUserRepository.findByUsername("admin")).thenReturn(Optional.of(admin));
 
         channelMembershipService.removeMemberWithKeyEnvelopes(
                 1L, 2L, List.of(envelope(3L, "Aw==")), "admin");
 
         verify(channelMemberRepository).delete(member);
-        verifyNoInteractions(keyRotationService);
+        verify(keyRotationService).rotateAndDistributeKey(eq(1L), eq(99L), eq("admin"), anyMap());
     }
 
     @Test
@@ -124,6 +147,20 @@ class ChannelMembershipServiceUnitTest {
                 1L, 2L, List.of(envelope(3L, "Aw=="), envelope(4L, "BA==")), "admin");
 
         verify(keyRotationService).rotateAndDistributeKey(eq(1L), eq(99L), eq("admin"), anyMap());
+    }
+
+    @Test
+    void removingLastMemberDoesNotAttemptDistributionToAnEmptyRecipientSet() {
+        when(channelRepository.findById(1L)).thenReturn(Optional.of(channel));
+        when(serverService.isUserAdmin(10L, "admin")).thenReturn(true);
+        ChannelMember onlyMember = new ChannelMember();
+        onlyMember.setUserId(2L);
+        when(channelMemberRepository.findByChannelId(1L)).thenReturn(List.of(onlyMember));
+
+        channelMembershipService.removeMemberWithKeyEnvelopes(1L, 2L, List.of(), "admin");
+
+        verify(channelMemberRepository).delete(onlyMember);
+        verifyNoInteractions(keyRotationService);
     }
 
     @Test

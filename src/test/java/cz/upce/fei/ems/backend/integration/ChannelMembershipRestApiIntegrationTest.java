@@ -74,9 +74,9 @@ public class ChannelMembershipRestApiIntegrationTest extends BaseRestApiIntegrat
         assertNoContent(removeResp);
         assertNoContent(post(
                 "/api/channels/" + channelId + "/members/" + userId + "/remove", adminToken, remainingEnvelopes));
-        assertEquals(activeKey.getId(),
+        assertNotEquals(activeKey.getId(),
                 channelKeyRepository.findByChannelIdAndInvalidatedAtIsNull(channelId).orElseThrow().getId(),
-                "Removing a member so only one remains does not rotate the key");
+                "Removing a member rotates the key for the remaining single member");
 
         // Check members again
         HttpResponse<String> getResp2 = get("/api/channels/" + channelId + "/members", adminToken);
