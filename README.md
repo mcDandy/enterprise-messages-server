@@ -30,11 +30,12 @@ username `swagger` and the `SWAGGER_PASSWORD` value from `.env`.
 
 ## Android APK distribution
 
-The `apk-build` service builds a debug APK using the public Android resources
-exported by `client-config`. The normal Compose startup runs this one-shot
-service alongside the backend. No host Android SDK or Android Studio is needed.
-The APK is written to `dist/enterprise-messages.apk` by default. The first build
-requires internet access and several gigabytes of free Docker storage.
+The `apk-build` service builds a debug APK and generates Android JavaDoc using
+the public Android resources exported by `client-config`. The normal Compose
+startup runs this one-shot service alongside the backend. No host Android SDK or Android Studio is needed.
+By default, the APK is written to `dist/enterprise-messages.apk` and the
+Android JavaDoc to `dist/android-javadoc/`. The first build requires internet
+access and several gigabytes of free Docker storage.
 
 Set `TLS_HOST` and `HTTPS_PORT` to the address reachable from the Android device.
 Use `ANDROID_CLIENT_REF` in `.env` to select a compatible client revision;
@@ -43,15 +44,15 @@ Use separate checkouts or serialize builds and separate output directories for
 independent installations. The debug APK is intended for development and testing,
 not production distribution. It trusts development certificates and user CAs.
 
-To regenerate the APK using the current installation's configuration:
+To regenerate the APK and Android JavaDoc using the current installation's configuration:
 
 ```sh
 docker compose run --rm client-config
 docker compose run --rm --build --no-deps apk-build
 ```
 
-A successful build replaces the previous APK. If a build fails, any previous
-APK remains unchanged; check the build exit code before distributing it.
+The APK is exported after both Gradle tasks succeed. Check the build exit code
+before distributing the APK or using the generated documentation.
 The backend does not depend on the APK build.
 
 ## Server operation
@@ -60,7 +61,7 @@ From the repository root, using the same Compose project and environment file
 as during startup:
 
 ```sh
-# Check service status (cert-init and client-config normally exit with code 0)
+# Check service status (cert-init, client-config and apk-build normally exit with code 0)
 docker compose ps -a
 
 # View backend logs (Ctrl+C stops following the logs, not the server)
@@ -94,6 +95,23 @@ using the configured HTTPS host and port. Sign in with the same `swagger`
 username and `SWAGGER_PASSWORD` as for Swagger UI. This also protects nested
 pages and static assets. The hot-reload `bootRun` workflow does not serve the
 packaged JavaDoc; use the local HTML output when developing in that mode.
+
+### Android JavaDoc
+
+The `apk-build` service runs `:app:generateJavadocs` after `:app:assembleDebug`
+and exports the HTML documentation. Open
+`https://localhost:8443/android-javadoc/index.html` using the configured HTTPS
+host and port and the same Swagger credentials. All nested pages and assets
+require authentication. The APK itself is not served by this resource handler.
+
+The backend reads the documentation from the configured output directory
+(`APK_OUTPUT_DIR`, default `./dist`) through a read-only mount. It can start
+before documentation generation completes; the documentation URL returns 404
+until the files are available to an authenticated user and may be temporarily
+unavailable during regeneration. No backend restart is needed after regenerating
+the documentation. The local HTML file can also be opened directly without HTTP
+authentication. Outside Compose, set `DOCS_ANDROID_DIRECTORY` to the generated
+JavaDoc directory if it differs from `./dist/android-javadoc`.
 
 ## Development mode: hot reload and demo data
 

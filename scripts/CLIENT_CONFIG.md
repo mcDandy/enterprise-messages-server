@@ -51,6 +51,6 @@ the generated server configuration and public certificate without conflicting
 resource definitions.
 
 The Compose `apk-build` service imports the public certificate and host/port
-into a temporary client checkout before compiling its debug APK. It does not
-modify a developer's local Android checkout. See the root README for build and
-regeneration commands.
+into a temporary client checkout before compiling its debug APK and generating
+Android JavaDoc. It does not modify a developer's local Android checkout. See the
+root README for build, regeneration and documentation access.

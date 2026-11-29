@@ -28,6 +28,7 @@ echo "Building Android client revision $revision"
 java /opt/ems/ConfigureAndroidApk.java /client-config/android/res "$work/client"
 cd "$work/client"
 sh ./gradlew :app:assembleDebug --no-daemon --no-build-cache --max-workers=2
+sh ./gradlew :app:generateJavadocs --no-daemon --no-build-cache --max-workers=2
 
 apk=app/build/outputs/apk/debug/app-debug.apk
 test -s "$apk"
@@ -38,3 +39,11 @@ chmod 0644 "$output_tmp"
 mv -f "$output_tmp" /output/enterprise-messages.apk
 output_tmp=''
 echo 'APK exported to /output/enterprise-messages.apk'
+
+docs=app/build/docs/javadoc
+test -s "$docs/index.html"
+rm -rf /output/android-javadoc
+mkdir -p /output/android-javadoc
+cp -R "$docs/." /output/android-javadoc/
+
+echo 'Android JavaDoc exported to /output/android-javadoc'

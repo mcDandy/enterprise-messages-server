@@ -56,7 +56,7 @@ services:
         condition: service_completed_successfully
     restart: "no"
 
-  # Build a deployment-specific Android debug APK from public connection resources.
+  # Build a deployment-specific Android debug APK and JavaDoc.
   apk-build:
     build:
       context: ./scripts
@@ -118,10 +118,16 @@ services:
       SERVER_SSL_KEY_STORE_PASSWORD: ${TLS_KEYSTORE_PASSWORD:?Set TLS_KEYSTORE_PASSWORD in .env}
       SERVER_SSL_KEY_STORE_TYPE: PKCS12
       SERVER_SSL_KEY_ALIAS: ems-backend
+      DOCS_ANDROID_DIRECTORY: /run/android-build/android-javadoc
     volumes:
       - type: bind
         source: ${TLS_CERTS_DIR:-./certs}
         target: /run/certs
+        read_only: true
+      # Mount the parent so regenerated documentation remains visible.
+      - type: bind
+        source: ${APK_OUTPUT_DIR:-./dist}
+        target: /run/android-build
         read_only: true
     # Use unique HTTPS_PORT and TLS_CERTS_DIR for each independent installation.
     ports:
