@@ -56,6 +56,22 @@ services:
         condition: service_completed_successfully
     restart: "no"
 
+  # Build a deployment-specific Android debug APK and JavaDoc.
+  apk-build:
+    build:
+      context: ./scripts
+      dockerfile: apk-build.Dockerfile
+    environment:
+      ANDROID_CLIENT_REF: ${ANDROID_CLIENT_REF:-cb55296e1f4f65cc4d4e4277cb6cf52983ba2feb}
+    volumes:
+      - ./client-config:/client-config:ro
+      - ${APK_OUTPUT_DIR:-./dist}:/output
+      - apk_build_cache:/cache
+    depends_on:
+      client-config:
+        condition: service_completed_successfully
+    restart: "no"
+
   backend:
     container_name: ${BACKEND_CONTAINER_NAME:-ems-server}
     build:
@@ -102,10 +118,16 @@ services:
       SERVER_SSL_KEY_STORE_PASSWORD: ${TLS_KEYSTORE_PASSWORD:?Set TLS_KEYSTORE_PASSWORD in .env}
       SERVER_SSL_KEY_STORE_TYPE: PKCS12
       SERVER_SSL_KEY_ALIAS: ems-backend
+      DOCS_ANDROID_DIRECTORY: /run/android-build/android-javadoc
     volumes:
       - type: bind
         source: ${TLS_CERTS_DIR:-./certs}
         target: /run/certs
+        read_only: true
+      # Mount the parent so regenerated documentation remains visible.
+      - type: bind
+        source: ${APK_OUTPUT_DIR:-./dist}
+        target: /run/android-build
         read_only: true
     # Use unique HTTPS_PORT and TLS_CERTS_DIR for each independent installation.
     ports:
@@ -217,3 +239,4 @@ volumes:
   postgres_data:
   pgmq_test_data:
   client_config_gradle_home:
+  apk_build_cache:

@@ -68,7 +68,8 @@ public class SecurityConfig {
                 };
 
         http
-                .securityMatcher("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/javadoc/**")
+                .securityMatcher("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
+                        "/javadoc/**", "/android-javadoc/**")
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
