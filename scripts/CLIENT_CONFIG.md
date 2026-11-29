@@ -1,7 +1,11 @@
 # Export a server's public Android connection configuration
 
-Every installation chooses its own external `TLS_HOST` and `HTTPS_PORT` in
-`.env`. Set them before starting the server for the first time.
+Set `TLS_HOST` and `HTTPS_PORT` in `.env` to the address and HTTPS port that
+Android devices use to reach the server. For example, `TLS_HOST=192.168.1.100`
+and `HTTPS_PORT=8443` produce `https://192.168.1.100:8443`.
+
+For normal installation, Compose exports the resources and builds the Android
+APK automatically. The manual export below is useful for client development.
 
 ## Automatic export with Docker Compose
 
@@ -12,15 +16,24 @@ docker compose up -d --build
 The `client-config` service runs after `cert-init` and exports the public
 connection resources into `client-config/android/res/` in the repository root.
 No host JDK or Gradle installation is needed for this Docker workflow.
-To export the resources again without starting the backend:
+Before export, `cert-init` checks the existing keystore and automatically
+replaces invalid or host-incompatible EMS self-signed certificates unless
+`TLS_AUTO_REGENERATE_DEV_CERT=false`. The export independently validates the
+public certificate's validity and SAN against `TLS_HOST`.
+For address or certificate changes, stop and restart the entire installation
+using the TLS procedure in the
+[root README](../README.md#tls-certificate-management).
+
+To export the resources again using the current installation's certificate,
+without starting the backend:
 
 ```sh
 docker compose run --rm client-config
 ```
 
 Use the same Compose project and environment file as the installation. Multiple
-installations in the same checkout share the output directory; keep each
-installation's exported resources separately.
+installations in the same checkout share the output directory. Prefer separate
+checkouts, or serialize exports and APK builds and keep their resources separately.
 
 ## Manual export with Gradle
 
@@ -53,4 +66,7 @@ resource definitions.
 The Compose `apk-build` service imports the public certificate and host/port
 into a temporary client checkout before compiling its debug APK and generating
 Android JavaDoc. It does not modify a developer's local Android checkout. See the
-root README for build, regeneration and documentation access.
+[root README](../README.md#android-apk-distribution) for build, regeneration and
+documentation access. The default APK output is `dist/enterprise-messages.apk`;
+it already trusts the embedded public certificate in the debug build. Never
+copy the private keystore into the client repository.

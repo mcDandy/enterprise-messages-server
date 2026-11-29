@@ -9,7 +9,8 @@ application (not the Docker container and not the Docker image).
 
 ## Default local development quick start
 
-After configuring `.env` as described in the main README, run:
+After configuring `.env` as described in the main README, ensure the selected
+Compose project uses a disposable development database before running:
 
 ```powershell
 docker compose -f compose.yaml -f compose.dev.yaml --profile dev up --build --watch
@@ -27,15 +28,20 @@ project root, with an existing `.env` configured for secrets:
 
 ```powershell
 # Required if another installation exists: isolate Docker resource names,
-# database volume, HTTPS port, and development TLS certificate directory.
+# database volume, HTTPS port, TLS directory and Android output directory.
 $env:DB_CONTAINER_NAME = "nnpro-hotdev-db"
 $env:BACKEND_CONTAINER_NAME = "nnpro-hotdev-backend"
 $env:CERT_INIT_CONTAINER_NAME = "nnpro-hotdev-cert-init"
 $env:HTTPS_PORT = "19443"
 $env:TLS_CERTS_DIR = "./certs/hotdev"
+$env:APK_OUTPUT_DIR = "./dist/hotdev"
 
 docker compose -p nnpro-hotdev -f compose.yaml -f compose.dev.yaml --profile dev up --build --watch
 ```
+
+Use a separate checkout if another installation is exporting Android resources.
+The `client-config/` directory is shared within a checkout even when APK output
+directories differ. Do not run overlapping Android exports/builds.
 
 Keep this terminal open. Once the backend is running, edit and save a `.java`
 file. In the terminal, look for the `dev-compiler` recompilation messages
@@ -55,6 +61,8 @@ Stop with `Ctrl+C`; explicitly shut down this isolated project using:
 docker compose -p nnpro-hotdev -f compose.yaml -f compose.dev.yaml --profile dev down
 ```
 
+After shutting down the isolated project, close the PowerShell session or remove
+the temporary environment overrides before using another installation.
 Never use `down -v` on a project whose PostgreSQL data you want to keep.
 
 ## Limitations
@@ -65,8 +73,7 @@ Never use `down -v` on a project whose PostgreSQL data you want to keep.
 - A compilation error means DevTools cannot load that change; fix the error.
 - Changing `build.gradle`, other build configuration, dependencies, Dockerfile
   or Compose settings still needs a deliberate rebuild/restart.
-- Use Docker Compose 2.22+ (Compose Watch). This solution must be smoke-tested
-  with Docker Desktop on the contributors' Windows machines; YAML parsing alone
-  cannot prove reliable live reload.
+- Use a Docker Compose version supporting Compose Watch and `initial_sync`.
+  File watching and bind mounts depend on the host environment.
 - The compiler is activated only with `--profile dev`; do not use the dev setup
   for production or as a substitute for integration tests.

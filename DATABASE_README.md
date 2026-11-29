@@ -15,9 +15,13 @@ PowerShell and Linux/macOS (from the repository root):
 
 ```sh
 docker compose stop backend
+docker compose up -d db
 docker compose --profile migrate run --rm migrate
-docker compose up -d --build
+docker compose up -d --build backend
 ```
+
+Run the final command only after the migration service succeeds. Use the same
+Compose project and environment file as the installation.
 
 The runner detects the schema version from its tables/columns and applies the
 missing migrations in order:
@@ -28,8 +32,8 @@ missing migrations in order:
 - **003** – removes `fcm_token` and `key_hash`, switches key versions to UUID.
 - **004** – creates legacy pending E2EE tables.
 - **005** – moves to PGMQ queues (requires legacy pending tables to be empty).
-- **006** – creates one queue per user, queued rotation triggers and old
-archives must be empty.
+- **006** – creates one queue per user; queued rotation triggers and old
+  archives must be empty.
 - **007** – moves delivery/read progress into `message_channel_member`. Only
   current members retain their progress; former members' receipts are discarded.
 
