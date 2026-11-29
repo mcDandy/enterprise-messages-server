@@ -28,6 +28,32 @@ and starts the backend at `https://localhost:8443`. Logs:
 Swagger UI is at `https://localhost:8443/swagger-ui/index.html`; sign in with
 username `swagger` and the `SWAGGER_PASSWORD` value from `.env`.
 
+## Android APK distribution
+
+The `apk-build` service builds a debug APK using the public Android resources
+exported by `client-config`. The normal Compose startup runs this one-shot
+service alongside the backend. No host Android SDK or Android Studio is needed.
+The APK is written to `dist/enterprise-messages.apk` by default. The first build
+requires internet access and several gigabytes of free Docker storage.
+
+Set `TLS_HOST` and `HTTPS_PORT` to the address reachable from the Android device.
+Use `ANDROID_CLIENT_REF` in `.env` to select a compatible client revision;
+the default is a pinned commit. `APK_OUTPUT_DIR` selects the output directory.
+Use separate checkouts or serialize builds and separate output directories for
+independent installations. The debug APK is intended for development and testing,
+not production distribution. It trusts development certificates and user CAs.
+
+To regenerate the APK using the current installation's configuration:
+
+```sh
+docker compose run --rm client-config
+docker compose run --rm --build --no-deps apk-build
+```
+
+A successful build replaces the previous APK. If a build fails, any previous
+APK remains unchanged; check the build exit code before distributing it.
+The backend does not depend on the APK build.
+
 ## Server operation
 
 From the repository root, using the same Compose project and environment file

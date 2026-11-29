@@ -56,6 +56,22 @@ services:
         condition: service_completed_successfully
     restart: "no"
 
+  # Build a deployment-specific Android debug APK from public connection resources.
+  apk-build:
+    build:
+      context: ./scripts
+      dockerfile: apk-build.Dockerfile
+    environment:
+      ANDROID_CLIENT_REF: ${ANDROID_CLIENT_REF:-cb55296e1f4f65cc4d4e4277cb6cf52983ba2feb}
+    volumes:
+      - ./client-config:/client-config:ro
+      - ${APK_OUTPUT_DIR:-./dist}:/output
+      - apk_build_cache:/cache
+    depends_on:
+      client-config:
+        condition: service_completed_successfully
+    restart: "no"
+
   backend:
     container_name: ${BACKEND_CONTAINER_NAME:-ems-server}
     build:
@@ -217,3 +233,4 @@ volumes:
   postgres_data:
   pgmq_test_data:
   client_config_gradle_home:
+  apk_build_cache:
