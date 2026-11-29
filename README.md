@@ -38,8 +38,9 @@ Android JavaDoc to `dist/android-javadoc/`. The first build requires internet
 access and several gigabytes of free Docker storage.
 
 Set `TLS_HOST` and `HTTPS_PORT` to the address reachable from the Android device.
-Use `ANDROID_CLIENT_REF` in `.env` to select a compatible client revision;
-the default is a pinned commit. `APK_OUTPUT_DIR` selects the output directory.
+The client is built from its main branch by default. Set `ANDROID_CLIENT_REF`
+in `.env` to select a specific branch, tag or commit.
+`APK_OUTPUT_DIR` selects the output directory.
 Use separate checkouts or serialize builds and separate output directories for
 independent installations. The debug APK is intended for development and testing,
 not production distribution. It trusts development certificates and user CAs.
@@ -169,11 +170,12 @@ older schemas up to migration 007; the Gradle suite includes
 per-recipient queues, opaque frames, visibility timeouts, and acknowledgments. The test
 refuses to run against database names other than `nnpro_test`.
 
-WebSocket integration tests verify key-rotation delivery through authenticated sessions.
-To run the unicast rotation test only:
+Channel membership and key rotation are covered by REST integration tests
+and service unit tests. To run these tests separately:
 
 ```powershell
-.\gradlew.bat test --tests "*UnicastKeyRotationWssIntegrationTest"
+.\gradlew.bat test --tests "*ChannelMembershipRestApiIntegrationTest"
+.\gradlew.bat test --tests "*KeyRotationServiceUnitTest"
 ```
 
 ### Run tests with Docker Compose
@@ -289,9 +291,10 @@ used internally by containers, not by Android clients.
 For an installation reachable on an internal network or over VPN, administrators
 must provide a DNS name (preferred) or reachable IPv4 address and ensure that
 firewall and routing rules allow clients to reach the configured HTTPS port.
-`HTTPS_BIND_IP` selects the host interface on which Docker publishes that port;
-`HTTPS_PORT` selects the published host port. Neither setting automatically
-creates a DNS name or configures a firewall.
+`HTTPS_BIND_IP` selects the host interface on which Docker publishes that port.
+`HTTPS_PORT` selects the published host port.
+`SERVER_PORT` selects the internal backend port inside the container.
+These settings do not automatically create a DNS name or configure a firewall.
 
 The `cert-init` service generates a **development-only**, 90-day self-signed
 certificate if no keystore exists. `TLS_HOST` adds the selected DNS name or IPv4

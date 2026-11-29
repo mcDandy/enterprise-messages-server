@@ -62,7 +62,7 @@ services:
       context: ./scripts
       dockerfile: apk-build.Dockerfile
     environment:
-      ANDROID_CLIENT_REF: ${ANDROID_CLIENT_REF:-cb55296e1f4f65cc4d4e4277cb6cf52983ba2feb}
+      ANDROID_CLIENT_REF: ${ANDROID_CLIENT_REF:-main}
     volumes:
       - ./client-config:/client-config:ro
       - ${APK_OUTPUT_DIR:-./dist}:/output
@@ -131,7 +131,7 @@ services:
         read_only: true
     # Use unique HTTPS_PORT and TLS_CERTS_DIR for each independent installation.
     ports:
-      - "${HTTPS_BIND_IP:-0.0.0.0}:${HTTPS_PORT:-8443}:8443"
+      - "${HTTPS_BIND_IP:-0.0.0.0}:${HTTPS_PORT:-8443}:${SERVER_PORT:-8443}"
     depends_on:
       db:
         condition: service_healthy
