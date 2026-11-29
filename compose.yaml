@@ -18,16 +18,18 @@ services:
     restart: unless-stopped
 
   # Development-only certificate provisioning. Runs in Docker, not on the host.
-  # Existing private keys are always reused, never silently regenerated.
+  # Reuse valid identities; renew only EMS development certificates when necessary.
   cert-init:
     container_name: ${CERT_INIT_CONTAINER_NAME:-cert-init}
     image: eclipse-temurin:21-jdk
     environment:
       TLS_HOST: ${TLS_HOST:-localhost}
+      TLS_AUTO_REGENERATE_DEV_CERT: ${TLS_AUTO_REGENERATE_DEV_CERT:-true}
       TLS_KEYSTORE_PASSWORD: ${TLS_KEYSTORE_PASSWORD:?Set TLS_KEYSTORE_PASSWORD in .env}
     volumes:
       - ${TLS_CERTS_DIR:-./certs}:/certs
       - ./scripts/ensure-dev-cert.sh:/opt/ems/ensure-dev-cert.sh:ro
+      - ./scripts/CheckDevelopmentCertificate.java:/opt/ems/CheckDevelopmentCertificate.java:ro
     entrypoint: ["/bin/sh", "/opt/ems/ensure-dev-cert.sh"]
     restart: "no"
 
@@ -113,6 +115,8 @@ services:
       REGISTRATION_USERNAME_MIN_LENGTH: ${REGISTRATION_USERNAME_MIN_LENGTH:-3}
       REGISTRATION_USERNAME_MAX_LENGTH: ${REGISTRATION_USERNAME_MAX_LENGTH:-50}
       REGISTRATION_PASSWORD_MIN_LENGTH: ${REGISTRATION_PASSWORD_MIN_LENGTH:-6}
+      # Recreate the backend when the configured TLS identity changes.
+      TLS_HOST: ${TLS_HOST:-localhost}
       SERVER_SSL_ENABLED: "true"
       SERVER_SSL_KEY_STORE: file:/run/certs/keystore.p12
       SERVER_SSL_KEY_STORE_PASSWORD: ${TLS_KEYSTORE_PASSWORD:?Set TLS_KEYSTORE_PASSWORD in .env}
