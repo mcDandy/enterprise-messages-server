@@ -52,6 +52,13 @@ class SwaggerSecurityIntegrationTest extends BaseRestApiIntegrationTest {
     }
 
     @Test
+    void errorEndpointIsNotPublishedInOpenApi() throws Exception {
+        HttpResponse<String> openApi = getWithSwaggerCredentials("/v3/api-docs");
+        assertEquals(200, openApi.statusCode());
+        assertTrue(!openApi.body().contains("/error"));
+    }
+
+    @Test
     void javadocPagesAndAssetsRequireConfiguredBasicAuthentication() throws Exception {
         for (String path : new String[]{"/javadoc/index.html", "/javadoc/stylesheet.css",
                 "/javadoc/cz/upce/fei/ems/backend/config/SecurityConfig.html"}) {

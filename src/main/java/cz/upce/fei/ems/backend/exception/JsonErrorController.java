@@ -2,6 +2,7 @@ package cz.upce.fei.ems.backend.exception;
 
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
+import io.swagger.v3.oas.annotations.Hidden;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** JSON fallback for errors raised by the servlet container outside Spring MVC handling. */
 @RestController
+@Hidden
 public class JsonErrorController implements ErrorController {
     private final ApiErrorWriter errors;
 
@@ -23,7 +25,6 @@ public class JsonErrorController implements ErrorController {
     public ResponseEntity<ProblemDetail> handleError(HttpServletRequest request) {
         Object statusAttribute = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         int statusCode = statusAttribute instanceof Integer code ? code : HttpStatus.INTERNAL_SERVER_ERROR.value();
-        HttpStatus status = HttpStatus.resolve(statusCode);
         String message = statusCode == HttpStatus.NOT_FOUND.value() ? "Resource not found." : "Request failed.";
         Object errorPath = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
         String path = errorPath instanceof String value ? value : request.getRequestURI();
