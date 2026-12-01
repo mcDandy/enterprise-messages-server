@@ -1,5 +1,7 @@
 package cz.upce.fei.ems.backend.controller;
 
+import java.util.List;
+
 import cz.upce.fei.ems.backend.domain.AppUser;
 import cz.upce.fei.ems.backend.dto.*;
 import cz.upce.fei.ems.backend.service.UserService;
@@ -11,8 +13,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +30,26 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+
+    @Operation(summary = "Get all users", responses = @ApiResponse(responseCode = "200",
+            description = "Users returned", content = @Content(array = @io.swagger.v3.oas.annotations.media.ArraySchema(
+            schema = @Schema(implementation = UserResponseDto.class)))))
+    @GetMapping
+    public ResponseEntity<List<UserResponseDto>> getAllUsers() {
+        return ResponseEntity.ok(userService.getAllUserResponses());
+    }
+
+    @Operation(summary = "Get user by ID", responses = {
+            @ApiResponse(responseCode = "200", description = "User found", content = @Content(
+                    schema = @Schema(implementation = UserResponseDto.class))),
+            @ApiResponse(responseCode = "404", description = "User not found", content = @Content)
+    })
+    @GetMapping("/{userId}")
+    public ResponseEntity<UserResponseDto> getUserById(@PathVariable @PositiveId Long userId) {
+        return userService.getUserResponse(userId)
+                .map(ResponseEntity::ok)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found."));
+    }
 
     @Operation(
             summary = "Get current user profile",

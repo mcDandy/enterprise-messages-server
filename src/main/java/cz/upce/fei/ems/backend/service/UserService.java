@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -62,6 +63,18 @@ public class UserService {
     /** Maps a present user to its public API representation. */
     public Optional<UserResponseDto> getUserResponse(AppUser user) {
         return Optional.ofNullable(user).map(UserResponseDto::fromEntity);
+    }
+
+    /** Returns public profile representations for all registered users. */
+    @Transactional(readOnly = true)
+    public List<UserResponseDto> getAllUserResponses() {
+        return appUserRepository.findAll().stream().map(UserResponseDto::fromEntity).toList();
+    }
+
+    /** Returns a public profile representation for the user with the given ID. */
+    @Transactional(readOnly = true)
+    public Optional<UserResponseDto> getUserResponse(Long userId) {
+        return appUserRepository.findById(userId).map(UserResponseDto::fromEntity);
     }
 
     /** Maps the active public key to its API representation when one exists. */

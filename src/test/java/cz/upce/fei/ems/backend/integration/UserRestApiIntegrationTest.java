@@ -12,6 +12,33 @@ import static org.junit.jupiter.api.Assertions.*;
 public class UserRestApiIntegrationTest extends BaseRestApiIntegrationTest {
 
     @Test
+    void shouldGetAllUsers() throws Exception {
+        String token = loginAndGetToken("user_list", "Password123!");
+        Long userId = userRepository.findByUsername("user_list").orElseThrow().getId();
+
+        HttpResponse<String> response = get("/api/users", token);
+        assertEquals(200, response.statusCode());
+        JsonNode users = objectMapper.readTree(response.body());
+        assertTrue(users.isArray());
+        assertTrue(java.util.stream.StreamSupport.stream(users.spliterator(), false)
+                .anyMatch(user -> user.get("id").asLong() == userId));
+        assertFalse(response.body().contains("password"));
+    }
+
+    @Test
+    void shouldGetUserByIdAndReturnNotFoundForUnknownId() throws Exception {
+        String token = loginAndGetToken("user_by_id", "Password123!");
+        Long userId = userRepository.findByUsername("user_by_id").orElseThrow().getId();
+
+        HttpResponse<String> response = get("/api/users/" + userId, token);
+        assertEquals(200, response.statusCode());
+        assertEquals("user_by_id", objectMapper.readTree(response.body()).get("username").asText());
+
+        HttpResponse<String> missingResponse = get("/api/users/9223372036854775807", token);
+        assertEquals(404, missingResponse.statusCode());
+    }
+
+    @Test
     void shouldGetMe() throws Exception {
         String token = loginAndGetToken("user_me", "Password123!");
 
