@@ -18,6 +18,10 @@ public interface ChannelMemberRepository extends JpaRepository<ChannelMember, Ch
     boolean existsByChannelIdAndUserId(Long channelId, Long userId);
 
     @Modifying
+    @Query("delete from ChannelMember member where member.channelId = :channelId and member.userId = :userId")
+    int deleteByChannelIdAndUserId(@Param("channelId") Long channelId, @Param("userId") Long userId);
+
+    @Modifying
     @Query("delete from ChannelMember member where member.channelId = :channelId")
     void deleteByChannelId(@Param("channelId") Long channelId);
 

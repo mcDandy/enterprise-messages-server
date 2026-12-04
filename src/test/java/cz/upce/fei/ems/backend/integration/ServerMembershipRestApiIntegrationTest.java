@@ -2,17 +2,29 @@ package cz.upce.fei.ems.backend.integration;
 
 import cz.upce.fei.ems.backend.domain.MessageServerRole;
 import cz.upce.fei.ems.backend.domain.MessageServerType;
+import cz.upce.fei.ems.backend.domain.ChannelMember;
 import cz.upce.fei.ems.backend.dto.AddMemberRequestDto;
+import cz.upce.fei.ems.backend.dto.CreateChannelRequestDto;
 import cz.upce.fei.ems.backend.dto.CreateServerRequestDto;
 import cz.upce.fei.ems.backend.dto.UpdateMemberRoleRequestDto;
+import cz.upce.fei.ems.backend.repository.ChannelMemberRepository;
+import cz.upce.fei.ems.backend.repository.ServerMemberRepository;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
 
 import java.net.http.HttpResponse;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class ServerMembershipRestApiIntegrationTest extends BaseRestApiIntegrationTest {
+
+    @Autowired
+    private ChannelMemberRepository channelMemberRepository;
+
+    @Autowired
+    private ServerMemberRepository serverMemberRepository;
 
     @Test
     void shouldAddAndRemoveMember() throws Exception {
@@ -98,5 +110,52 @@ public class ServerMembershipRestApiIntegrationTest extends BaseRestApiIntegrati
         String deletePath = "/api/servers/" + serverId + "/members/" + adminUserId;
         assertNoContent(delete(deletePath, adminToken));
         assertNoContent(delete(deletePath, adminToken));
+    }
+
+    @Test
+    void removingServerMemberAlsoRemovesTheirChannelMemberships() throws Exception {
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String adminUsername = "srv_cleanup_admin_" + suffix;
+        String memberUsername = "srv_cleanup_member_" + suffix;
+        String adminToken = loginAndGetToken(adminUsername, "Password123!");
+        loginAndGetToken(memberUsername, "Password123!");
+        Long memberId = userRepository.findByUsername(memberUsername).orElseThrow().getId();
+
+        CreateServerRequestDto serverRequest = new CreateServerRequestDto();
+        serverRequest.setName("Server membership cleanup " + suffix);
+        serverRequest.setType(MessageServerType.ORGANIZATION);
+        HttpResponse<String> serverResponse = post("/api/servers", adminToken, serverRequest);
+        Long serverId = objectMapper.readTree(serverResponse.body()).get("id").asLong();
+
+        AddMemberRequestDto addMemberRequest = new AddMemberRequestDto();
+        addMemberRequest.setUserId(memberId);
+        addMemberRequest.setRole(MessageServerRole.MEMBER);
+        assertEquals(200, post("/api/servers/" + serverId + "/members", adminToken, addMemberRequest).statusCode());
+
+        Long firstChannelId = createChannel(serverId, adminToken, "cleanup-first-" + suffix);
+        Long secondChannelId = createChannel(serverId, adminToken, "cleanup-second-" + suffix);
+        channelMemberRepository.saveAndFlush(channelMember(firstChannelId, memberId));
+        channelMemberRepository.saveAndFlush(channelMember(secondChannelId, memberId));
+
+        assertNoContent(delete("/api/servers/" + serverId + "/members/" + memberId, adminToken));
+
+        assertFalse(channelMemberRepository.existsByChannelIdAndUserId(firstChannelId, memberId));
+        assertFalse(channelMemberRepository.existsByChannelIdAndUserId(secondChannelId, memberId));
+        assertTrue(serverMemberRepository.findByServerIdAndUserId(serverId, memberId).isEmpty());
+    }
+
+    private Long createChannel(Long serverId, String adminToken, String name) throws Exception {
+        CreateChannelRequestDto request = new CreateChannelRequestDto();
+        request.setName(name);
+        HttpResponse<String> response = post("/api/servers/" + serverId + "/channels", adminToken, request);
+        assertEquals(201, response.statusCode(), response.body());
+        return objectMapper.readTree(response.body()).get("id").asLong();
+    }
+
+    private static ChannelMember channelMember(Long channelId, Long userId) {
+        ChannelMember member = new ChannelMember();
+        member.setChannelId(channelId);
+        member.setUserId(userId);
+        return member;
     }
 }

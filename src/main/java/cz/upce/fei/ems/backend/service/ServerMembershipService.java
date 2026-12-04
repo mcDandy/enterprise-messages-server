@@ -1,10 +1,13 @@
 package cz.upce.fei.ems.backend.service;
 
 import cz.upce.fei.ems.backend.domain.AppUser;
+import cz.upce.fei.ems.backend.domain.Channel;
 import cz.upce.fei.ems.backend.domain.MessageServerMember;
 import cz.upce.fei.ems.backend.domain.MessageServerRole;
 import cz.upce.fei.ems.backend.dto.ServerMemberResponseDto;
 import cz.upce.fei.ems.backend.repository.AppUserRepository;
+import cz.upce.fei.ems.backend.repository.ChannelMemberRepository;
+import cz.upce.fei.ems.backend.repository.ChannelRepository;
 import cz.upce.fei.ems.backend.repository.MessageServerRepository;
 import cz.upce.fei.ems.backend.repository.ServerMemberRepository;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,8 @@ public class ServerMembershipService {
     private final ServerMemberRepository serverMemberRepository;
     private final AppUserRepository appUserRepository;
     private final MessageServerRepository messageServerRepository;
+    private final ChannelRepository channelRepository;
+    private final ChannelMemberRepository channelMemberRepository;
     private final MessageServerService serverService;
 
     /** @return member representations for the server, or an empty list when there are no members */
@@ -64,7 +69,8 @@ public class ServerMembershipService {
     }
 
     /**
-     * Removes an existing member after checking administrator authority; missing rows are a no-op.
+     * Removes an existing member and their channel memberships after checking administrator authority;
+     * missing rows are a no-op.
      *
      * @throws SecurityException when the actor is not an administrator
      */
@@ -84,6 +90,9 @@ public class ServerMembershipService {
             throw new SecurityException("Only server administrators can remove members.");
         }
 
+        for (Channel channel : channelRepository.findByServerIdOrderByNameAsc(serverId)) {
+            channelMemberRepository.deleteByChannelIdAndUserId(channel.getId(), targetUserId);
+        }
         serverMemberRepository.delete(member);
     }
 
