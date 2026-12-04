@@ -89,14 +89,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             errorWriter.write(request, response, HttpStatus.UNAUTHORIZED, "Invalid or expired JWT token.");
             return false;
         }
-        if (SecurityContextHolder.getContext().getAuthentication() != null) {
-            return true;
-        }
-
         AppUser appUser = appUserRepository.findByUsername(username).orElse(null);
         if (appUser != null && appUser.isBanned()) {
             errorWriter.write(request, response, HttpStatus.UNAUTHORIZED, "Your account has been globally banned.");
             return false;
+        }
+        if (SecurityContextHolder.getContext().getAuthentication() != null) {
+            return true;
         }
 
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);

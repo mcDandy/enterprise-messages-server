@@ -1,5 +1,7 @@
 package cz.upce.fei.ems.backend.net.interceptor;
 
+import cz.upce.fei.ems.backend.domain.AppUser;
+import cz.upce.fei.ems.backend.repository.AppUserRepository;
 import cz.upce.fei.ems.backend.service.JwtService;
 import cz.upce.fei.ems.backend.config.TrafficGuard;
 import cz.upce.fei.ems.backend.exception.ApiErrorWriter;
@@ -28,6 +30,7 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+    private final AppUserRepository appUserRepository;
     private final TrafficGuard trafficGuard;
     private final ApiErrorWriter errors;
 
@@ -88,6 +91,11 @@ public class JwtHandshakeInterceptor implements HandshakeInterceptor {
     private boolean authenticateToken(String token, Map<String, Object> attributes) {
         String username = jwtService.extractUsername(token);
         if (username == null) {
+            return false;
+        }
+
+        AppUser appUser = appUserRepository.findByUsername(username).orElse(null);
+        if (appUser == null || appUser.isBanned()) {
             return false;
         }
 
