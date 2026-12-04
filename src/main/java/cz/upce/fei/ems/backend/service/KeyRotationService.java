@@ -1,13 +1,17 @@
 package cz.upce.fei.ems.backend.service;
 
-import cz.upce.fei.ems.backend.domain.*;
+import cz.upce.fei.ems.backend.domain.AppUser;
+import cz.upce.fei.ems.backend.domain.ChannelKey;
+import cz.upce.fei.ems.backend.domain.ChannelMember;
 import cz.upce.fei.ems.backend.net.protocol.Packet;
 import cz.upce.fei.ems.backend.net.protocol.PacketCodec;
+import cz.upce.fei.ems.backend.net.protocol.PacketType;
 import cz.upce.fei.ems.backend.net.protocol.PacketValidation;
 import cz.upce.fei.ems.backend.net.session.SessionRegistry;
 import cz.upce.fei.ems.backend.queue.PostgresUserQueue;
-import cz.upce.fei.ems.backend.net.protocol.PacketType;
-import cz.upce.fei.ems.backend.repository.*;
+import cz.upce.fei.ems.backend.repository.AppUserRepository;
+import cz.upce.fei.ems.backend.repository.ChannelKeyRepository;
+import cz.upce.fei.ems.backend.repository.ChannelMemberRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

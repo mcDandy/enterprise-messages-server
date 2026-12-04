@@ -1,9 +1,10 @@
 package cz.upce.fei.ems.backend.repository;
 
 import cz.upce.fei.ems.backend.domain.MessageServer;
-import org.springframework.data.jpa.repository.JpaRepository;
-import java.util.List;
 import cz.upce.fei.ems.backend.domain.MessageServerType;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
 
 /**
  * Database queries for message servers.

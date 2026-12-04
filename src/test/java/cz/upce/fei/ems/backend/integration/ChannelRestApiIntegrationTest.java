@@ -1,26 +1,23 @@
 package cz.upce.fei.ems.backend.integration;
 
-import cz.upce.fei.ems.backend.domain.MessageServerType;
-import cz.upce.fei.ems.backend.domain.ChannelKey;
-import cz.upce.fei.ems.backend.domain.Message;
-import cz.upce.fei.ems.backend.domain.ChannelMember;
-import cz.upce.fei.ems.backend.domain.ChannelMemberId;
+import cz.upce.fei.ems.backend.domain.*;
 import cz.upce.fei.ems.backend.dto.CreateChannelRequestDto;
 import cz.upce.fei.ems.backend.dto.CreateServerRequestDto;
 import cz.upce.fei.ems.backend.dto.UpdateChannelRequestDto;
 import cz.upce.fei.ems.backend.repository.ChannelKeyRepository;
 import cz.upce.fei.ems.backend.repository.ChannelMemberRepository;
 import cz.upce.fei.ems.backend.repository.MessageRepository;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
-import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ChannelRestApiIntegrationTest extends BaseRestApiIntegrationTest {
 

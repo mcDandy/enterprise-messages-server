@@ -3,14 +3,14 @@ package cz.upce.fei.ems.backend.integration;
 import cz.upce.fei.ems.backend.dto.LoginRequestDto;
 import cz.upce.fei.ems.backend.dto.RegisterRequestDto;
 import cz.upce.fei.ems.backend.repository.AppUserRepository;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.net.URI;
 import java.net.http.HttpClient;

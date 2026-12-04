@@ -2,8 +2,10 @@ package cz.upce.fei.ems.backend.unit;
 
 import cz.upce.fei.ems.backend.domain.ChannelKey;
 import org.junit.jupiter.api.Test;
+
 import java.time.OffsetDateTime;
 import java.util.UUID;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ChannelKeyUnitTest {

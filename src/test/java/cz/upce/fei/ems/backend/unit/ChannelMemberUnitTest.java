@@ -3,7 +3,9 @@ package cz.upce.fei.ems.backend.unit;
 import cz.upce.fei.ems.backend.domain.ChannelMember;
 import cz.upce.fei.ems.backend.domain.ChannelMemberId;
 import org.junit.jupiter.api.Test;
+
 import java.time.OffsetDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class ChannelMemberUnitTest {

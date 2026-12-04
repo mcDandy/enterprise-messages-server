@@ -1,7 +1,7 @@
 package cz.upce.fei.ems.backend.controller;
 
-import cz.upce.fei.ems.backend.dto.AddMemberRequestDto;
 import cz.upce.fei.ems.backend.dto.ActionResponseDto;
+import cz.upce.fei.ems.backend.dto.AddMemberRequestDto;
 import cz.upce.fei.ems.backend.dto.ServerMemberResponseDto;
 import cz.upce.fei.ems.backend.dto.UpdateMemberRoleRequestDto;
 import cz.upce.fei.ems.backend.service.ServerMembershipService;

@@ -1,8 +1,8 @@
 package cz.upce.fei.ems.backend.integration;
 
-import cz.upce.fei.ems.backend.domain.MessageServerType;
-import cz.upce.fei.ems.backend.domain.MessageServerRole;
 import cz.upce.fei.ems.backend.domain.ChannelKey;
+import cz.upce.fei.ems.backend.domain.MessageServerRole;
+import cz.upce.fei.ems.backend.domain.MessageServerType;
 import cz.upce.fei.ems.backend.dto.AddMemberRequestDto;
 import cz.upce.fei.ems.backend.dto.ChannelKeyEnvelopeDto;
 import cz.upce.fei.ems.backend.dto.CreateChannelRequestDto;

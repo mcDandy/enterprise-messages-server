@@ -1,10 +1,10 @@
 package cz.upce.fei.ems.backend.net.interceptor;
 
+import cz.upce.fei.ems.backend.config.TrafficGuard;
 import cz.upce.fei.ems.backend.domain.AppUser;
+import cz.upce.fei.ems.backend.exception.ApiErrorWriter;
 import cz.upce.fei.ems.backend.repository.AppUserRepository;
 import cz.upce.fei.ems.backend.service.JwtService;
-import cz.upce.fei.ems.backend.config.TrafficGuard;
-import cz.upce.fei.ems.backend.exception.ApiErrorWriter;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
@@ -17,8 +17,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.server.HandshakeInterceptor;
 
-import java.util.Map;
 import java.net.InetSocketAddress;
+import java.util.Map;
 
 /**
  * Authenticates WebSocket handshakes and associates the session with its user.

@@ -4,22 +4,19 @@ import cz.upce.fei.ems.backend.domain.AppUser;
 import cz.upce.fei.ems.backend.domain.Channel;
 import cz.upce.fei.ems.backend.domain.MessageServerMember;
 import cz.upce.fei.ems.backend.domain.MessageServerRole;
-import cz.upce.fei.ems.backend.repository.AppUserRepository;
-import cz.upce.fei.ems.backend.repository.ChannelMemberRepository;
-import cz.upce.fei.ems.backend.repository.ChannelRepository;
-import cz.upce.fei.ems.backend.repository.MessageServerRepository;
-import cz.upce.fei.ems.backend.repository.ServerMemberRepository;
+import cz.upce.fei.ems.backend.repository.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.InOrder;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 

@@ -3,7 +3,9 @@ package cz.upce.fei.ems.backend.unit;
 import cz.upce.fei.ems.backend.domain.ChannelMemberId;
 import cz.upce.fei.ems.backend.domain.MessageServerMemberId;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class DomainIdUnitTest {
 

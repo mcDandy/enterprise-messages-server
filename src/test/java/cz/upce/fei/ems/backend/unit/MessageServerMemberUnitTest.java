@@ -4,7 +4,9 @@ import cz.upce.fei.ems.backend.domain.MessageServerMember;
 import cz.upce.fei.ems.backend.domain.MessageServerMemberId;
 import cz.upce.fei.ems.backend.domain.MessageServerRole;
 import org.junit.jupiter.api.Test;
+
 import java.time.OffsetDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class MessageServerMemberUnitTest {

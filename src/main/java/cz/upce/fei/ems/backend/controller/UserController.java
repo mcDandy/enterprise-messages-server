@@ -1,7 +1,5 @@
 package cz.upce.fei.ems.backend.controller;
 
-import java.util.List;
-
 import cz.upce.fei.ems.backend.domain.AppUser;
 import cz.upce.fei.ems.backend.dto.*;
 import cz.upce.fei.ems.backend.service.UserService;
@@ -16,8 +14,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
 
 /**
  * Exposes the authenticated user profile and public-key operations.

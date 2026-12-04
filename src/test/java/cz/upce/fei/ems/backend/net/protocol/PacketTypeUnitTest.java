@@ -1,7 +1,8 @@
 package cz.upce.fei.ems.backend.net.protocol;
 
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class PacketTypeUnitTest {
 

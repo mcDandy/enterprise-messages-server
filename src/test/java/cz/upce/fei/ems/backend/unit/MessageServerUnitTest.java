@@ -1,8 +1,13 @@
 package cz.upce.fei.ems.backend.unit;
 
-import cz.upce.fei.ems.backend.domain.*;
+import cz.upce.fei.ems.backend.domain.MessageServer;
+import cz.upce.fei.ems.backend.domain.MessageServerMember;
+import cz.upce.fei.ems.backend.domain.MessageServerRole;
+import cz.upce.fei.ems.backend.domain.MessageServerType;
 import org.junit.jupiter.api.Test;
+
 import java.time.OffsetDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class MessageServerUnitTest {

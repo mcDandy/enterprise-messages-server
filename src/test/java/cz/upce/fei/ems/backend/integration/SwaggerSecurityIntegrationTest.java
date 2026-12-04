@@ -15,8 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class SwaggerSecurityIntegrationTest extends BaseRestApiIntegrationTest {
 
@@ -55,7 +54,7 @@ class SwaggerSecurityIntegrationTest extends BaseRestApiIntegrationTest {
     void errorEndpointIsNotPublishedInOpenApi() throws Exception {
         HttpResponse<String> openApi = getWithSwaggerCredentials("/v3/api-docs");
         assertEquals(200, openApi.statusCode());
-        assertTrue(!openApi.body().contains("/error"));
+        assertFalse(openApi.body().contains("/error"));
     }
 
     @Test
@@ -68,7 +67,7 @@ class SwaggerSecurityIntegrationTest extends BaseRestApiIntegrationTest {
             assertEquals(200, response.statusCode());
             assertTrue(response.headers().firstValue("Content-Type").orElse("")
                     .startsWith(path.endsWith(".css") ? "text/css" : "text/html"));
-            assertTrue(!response.body().isBlank());
+            assertFalse(response.body().isBlank());
         }
     }
 
@@ -94,7 +93,7 @@ class SwaggerSecurityIntegrationTest extends BaseRestApiIntegrationTest {
             assertEquals(200, response.statusCode());
             assertTrue(response.headers().firstValue("Content-Type").orElse("")
                     .startsWith(path.endsWith(".css") ? "text/css" : "text/html"));
-            assertTrue(!response.body().isBlank());
+            assertFalse(response.body().isBlank());
         }
         assertEquals(404, getWithSwaggerCredentials("/android-javadoc/enterprise-messages.apk").statusCode());
 

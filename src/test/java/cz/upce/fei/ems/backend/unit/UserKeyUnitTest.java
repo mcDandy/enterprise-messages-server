@@ -2,7 +2,9 @@ package cz.upce.fei.ems.backend.unit;
 
 import cz.upce.fei.ems.backend.domain.UserKey;
 import org.junit.jupiter.api.Test;
+
 import java.time.OffsetDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 class UserKeyUnitTest {

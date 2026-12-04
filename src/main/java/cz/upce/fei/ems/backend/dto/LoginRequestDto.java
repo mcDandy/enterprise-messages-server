@@ -1,10 +1,10 @@
 package cz.upce.fei.ems.backend.dto;
 
+import cz.upce.fei.ems.backend.validation.constraints.MaxUtf8Bytes;
+import cz.upce.fei.ems.backend.validation.constraints.NoControlCharacters;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import cz.upce.fei.ems.backend.validation.constraints.MaxUtf8Bytes;
-import cz.upce.fei.ems.backend.validation.constraints.NoControlCharacters;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;

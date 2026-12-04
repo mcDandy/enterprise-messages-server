@@ -1,8 +1,8 @@
 package cz.upce.fei.ems.backend.dto;
 
 import cz.upce.fei.ems.backend.domain.MessageServerRole;
-import jakarta.validation.constraints.NotNull;
 import cz.upce.fei.ems.backend.validation.constraints.PositiveId;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
