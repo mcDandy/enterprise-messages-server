@@ -31,8 +31,19 @@ public class ServerMembershipService {
     private final ChannelMemberRepository channelMemberRepository;
     private final MessageServerService serverService;
 
-    /** @return member representations for the server, or an empty list when there are no members */
-    public List<ServerMemberResponseDto> getServerMembers(Long serverId) {
+    /**
+     * Lists server members after confirming that the requester belongs to the server.
+     *
+     * @throws SecurityException when the requester is not a member of the server
+     */
+    public List<ServerMemberResponseDto> getServerMembers(Long serverId, String username) {
+        Long requesterId = appUserRepository.findByUsername(username)
+                .map(AppUser::getId)
+                .orElseThrow(() -> new SecurityException("You are not a member of this server."));
+        if (!serverMemberRepository.existsByServerIdAndUserId(serverId, requesterId)) {
+            throw new SecurityException("You are not a member of this server.");
+        }
+
         return serverMemberRepository.findByServerId(serverId).stream()
                 .map(ServerMemberResponseDto::fromEntity)
                 .toList();

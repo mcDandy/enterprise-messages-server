@@ -72,6 +72,18 @@ class ServerMembershipServiceUnitTest {
     }
 
     @Test
+    void getServerMembersRejectsNonMemberBeforeListingMemberships() {
+        AppUser outsider = new AppUser();
+        outsider.setId(8L);
+        when(appUserRepository.findByUsername("outsider")).thenReturn(Optional.of(outsider));
+        when(serverMemberRepository.existsByServerIdAndUserId(10L, 8L)).thenReturn(false);
+
+        assertThrows(SecurityException.class, () -> serverMembershipService.getServerMembers(10L, "outsider"));
+
+        verify(serverMemberRepository, never()).findByServerId(10L);
+    }
+
+    @Test
     void removingServerMemberAlsoRemovesTheirMembershipFromEveryChannel() {
         MessageServerMember target = new MessageServerMember();
         target.setServerId(10L);

@@ -38,13 +38,18 @@ public class ChannelMembershipController {
             description = "Lists all members assigned to a specific channel.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "List of channel members retrieved successfully",
-                            content = @Content(schema = @Schema(implementation = ChannelMemberResponseDto.class)))
+                            content = @Content(schema = @Schema(implementation = ChannelMemberResponseDto.class))),
+                    @ApiResponse(responseCode = "403", description = "User is not a member of the channel",
+                            content = @Content),
+                    @ApiResponse(responseCode = "404", description = "Channel not found",
+                            content = @Content)
             }
     )
     @GetMapping
     public ResponseEntity<List<ChannelMemberResponseDto>> getChannelMembers(
-            @PathVariable @PositiveId Long channelId) {
-        return ResponseEntity.ok(channelMembershipService.getChannelMembers(channelId));
+            @PathVariable @PositiveId Long channelId,
+            Principal principal) {
+        return ResponseEntity.ok(channelMembershipService.getChannelMembers(channelId, principal.getName()));
     }
 
     @Operation(

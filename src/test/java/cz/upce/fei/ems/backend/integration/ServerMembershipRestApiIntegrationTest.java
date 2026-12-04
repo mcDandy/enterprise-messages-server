@@ -83,6 +83,23 @@ public class ServerMembershipRestApiIntegrationTest extends BaseRestApiIntegrati
     }
 
     @Test
+    void shouldForbidNonMemberFromListingServerMembers() throws Exception {
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String adminToken = loginAndGetToken("srv_list_admin_" + suffix, "Password123!");
+        String outsiderToken = loginAndGetToken("srv_list_outsider_" + suffix, "Password123!");
+
+        CreateServerRequestDto serverRequest = new CreateServerRequestDto();
+        serverRequest.setName("Server member list " + suffix);
+        serverRequest.setType(MessageServerType.ORGANIZATION);
+        HttpResponse<String> serverResponse = post("/api/servers", adminToken, serverRequest);
+        Long serverId = objectMapper.readTree(serverResponse.body()).get("id").asLong();
+
+        HttpResponse<String> response = get("/api/servers/" + serverId + "/members", outsiderToken);
+
+        assertEquals(403, response.statusCode(), response.body());
+    }
+
+    @Test
     void removingMissingServerMemberReturnsNoContent() throws Exception {
         String adminToken = loginAndGetToken("srv_missing_admin", "Password123!");
         CreateServerRequestDto serverRequest = new CreateServerRequestDto();

@@ -1,7 +1,9 @@
 package cz.upce.fei.ems.backend.integration;
 
 import cz.upce.fei.ems.backend.domain.MessageServerType;
+import cz.upce.fei.ems.backend.domain.MessageServerRole;
 import cz.upce.fei.ems.backend.domain.ChannelKey;
+import cz.upce.fei.ems.backend.dto.AddMemberRequestDto;
 import cz.upce.fei.ems.backend.dto.ChannelKeyEnvelopeDto;
 import cz.upce.fei.ems.backend.dto.CreateChannelRequestDto;
 import cz.upce.fei.ems.backend.dto.CreateServerRequestDto;
@@ -89,6 +91,37 @@ public class ChannelMembershipRestApiIntegrationTest extends BaseRestApiIntegrat
             }
         }
         assertFalse(found);
+    }
+
+    @Test
+    void shouldForbidServerMemberWhoIsNotChannelMemberFromListingChannelMembers() throws Exception {
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String adminUsername = "channel_list_admin_" + suffix;
+        String outsiderUsername = "channel_list_outsider_" + suffix;
+        String adminToken = loginAndGetToken(adminUsername, "Password123!");
+        String outsiderToken = loginAndGetToken(outsiderUsername, "Password123!");
+        Long outsiderId = userRepository.findByUsername(outsiderUsername).orElseThrow().getId();
+
+        CreateServerRequestDto serverRequest = new CreateServerRequestDto();
+        serverRequest.setName("Channel member list server " + suffix);
+        serverRequest.setType(MessageServerType.ORGANIZATION);
+        Long serverId = objectMapper.readTree(post("/api/servers", adminToken, serverRequest).body())
+                .get("id").asLong();
+
+        AddMemberRequestDto addServerMember = new AddMemberRequestDto();
+        addServerMember.setUserId(outsiderId);
+        addServerMember.setRole(MessageServerRole.MEMBER);
+        assertEquals(200, post("/api/servers/" + serverId + "/members", adminToken, addServerMember).statusCode());
+
+        CreateChannelRequestDto channelRequest = new CreateChannelRequestDto();
+        channelRequest.setName("channel-member-list-" + suffix);
+        Long channelId = objectMapper.readTree(
+                post("/api/servers/" + serverId + "/channels", adminToken, channelRequest).body())
+                .get("id").asLong();
+
+        HttpResponse<String> response = get("/api/channels/" + channelId + "/members", outsiderToken);
+
+        assertEquals(403, response.statusCode(), response.body());
     }
 
     @Test

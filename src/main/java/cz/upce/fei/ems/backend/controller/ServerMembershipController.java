@@ -35,12 +35,16 @@ public class ServerMembershipController {
             summary = "List server members",
             responses = {
                     @ApiResponse(responseCode = "200", description = "List of members retrieved successfully",
-                            content = @Content(schema = @Schema(implementation = ServerMemberResponseDto.class)))
+                            content = @Content(schema = @Schema(implementation = ServerMemberResponseDto.class))),
+                    @ApiResponse(responseCode = "403", description = "User is not a member of the server",
+                            content = @Content)
             }
     )
     @GetMapping
-    public ResponseEntity<List<ServerMemberResponseDto>> getMembers(@PathVariable @PositiveId Long serverId) {
-        return ResponseEntity.ok(membershipService.getServerMembers(serverId));
+    public ResponseEntity<List<ServerMemberResponseDto>> getMembers(
+            @PathVariable @PositiveId Long serverId,
+            Principal principal) {
+        return ResponseEntity.ok(membershipService.getServerMembers(serverId, principal.getName()));
     }
 
     @Operation(

@@ -105,6 +105,19 @@ class ChannelMembershipServiceUnitTest {
     }
 
     @Test
+    void getChannelMembersRejectsNonMemberBeforeListingMemberships() {
+        AppUser outsider = new AppUser();
+        outsider.setId(8L);
+        when(channelRepository.existsById(1L)).thenReturn(true);
+        when(appUserRepository.findByUsername("outsider")).thenReturn(Optional.of(outsider));
+        when(channelMemberRepository.existsByChannelIdAndUserId(1L, 8L)).thenReturn(false);
+
+        assertThrows(SecurityException.class, () -> channelMembershipService.getChannelMembers(1L, "outsider"));
+
+        verify(channelMemberRepository, never()).findByChannelId(1L);
+    }
+
+    @Test
     void removingMemberRotatesKeyWhenOneMemberRemains() {
         when(channelRepository.findById(1L)).thenReturn(Optional.of(channel));
         when(serverService.isUserAdmin(10L, "admin")).thenReturn(true);

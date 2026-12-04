@@ -63,9 +63,22 @@ public class ChannelMembershipService {
      * Lists channel members with their current delivery and read positions.
      *
      * @param channelId channel whose memberships are requested
+     * @param username authenticated requester
      * @return current member state for every membership in the channel
+     * @throws ResponseStatusException if the channel does not exist
+     * @throws SecurityException if the requester is not a member of the channel
      */
-    public List<ChannelMemberResponseDto> getChannelMembers(Long channelId) {
+    public List<ChannelMemberResponseDto> getChannelMembers(Long channelId, String username) {
+        if (!channelRepository.existsById(channelId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Channel not found.");
+        }
+        Long requesterId = appUserRepository.findByUsername(username)
+                .map(AppUser::getId)
+                .orElseThrow(() -> new SecurityException("You are not a member of this channel."));
+        if (!channelMemberRepository.existsByChannelIdAndUserId(channelId, requesterId)) {
+            throw new SecurityException("You are not a member of this channel.");
+        }
+
         return channelMemberRepository.findByChannelId(channelId).stream()
                 .map(ChannelMemberResponseDto::fromEntity)
                 .toList();
