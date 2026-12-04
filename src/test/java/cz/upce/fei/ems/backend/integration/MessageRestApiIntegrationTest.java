@@ -90,4 +90,44 @@ public class MessageRestApiIntegrationTest extends BaseRestApiIntegrationTest {
         assertEquals(400, get(endpoint + "?size=0", token).statusCode());
         assertEquals(400, get(endpoint + "?size=101", token).statusCode());
     }
+
+    @Test
+    void shouldForbidNonMemberFromReadingMessageHistory() throws Exception {
+        String suffix = UUID.randomUUID().toString().replace("-", "");
+        String memberToken = loginAndGetToken("history_member_" + suffix, "Password123!");
+        String outsiderToken = loginAndGetToken("history_outsider_" + suffix, "Password123!");
+        Long memberId = userRepository.findByUsername("history_member_" + suffix).orElseThrow().getId();
+
+        CreateServerRequestDto serverRequest = new CreateServerRequestDto();
+        serverRequest.setName("History security server " + suffix);
+        serverRequest.setType(MessageServerType.ORGANIZATION);
+        HttpResponse<String> serverResponse = post("/api/servers", memberToken, serverRequest);
+        Long serverId = objectMapper.readTree(serverResponse.body()).get("id").asLong();
+
+        CreateChannelRequestDto channelRequest = new CreateChannelRequestDto();
+        channelRequest.setName("history-security-" + suffix);
+        HttpResponse<String> channelResponse = post(
+                "/api/servers/" + serverId + "/channels", memberToken, channelRequest);
+        Long channelId = objectMapper.readTree(channelResponse.body()).get("id").asLong();
+
+        ChannelKey key = new ChannelKey();
+        key.setChannelId(channelId);
+        key.setVersion(UUID.randomUUID());
+        key = channelKeyRepository.saveAndFlush(key);
+
+        Message message = new Message();
+        message.setChannelId(channelId);
+        message.setSenderId(memberId);
+        message.setCiphertext("confidential-ciphertext".getBytes());
+        message.setChannelKeyId(key.getId());
+        messageRepository.saveAndFlush(message);
+
+        HttpResponse<String> recentHistory = get(
+                "/api/channels/" + channelId + "/messages/recent", outsiderToken);
+        HttpResponse<String> paginatedHistory = get(
+                "/api/channels/" + channelId + "/messages?page=0&size=10", outsiderToken);
+
+        assertEquals(403, recentHistory.statusCode(), recentHistory.body());
+        assertEquals(403, paginatedHistory.statusCode(), paginatedHistory.body());
+    }
 }

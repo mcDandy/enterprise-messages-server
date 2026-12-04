@@ -63,9 +63,11 @@ public class MessageService {
      * @param channelId channel whose history is requested
      * @return recent message representations
      * @throws ResponseStatusException with {@code 404 Not Found} if the channel does not exist
+     * @throws SecurityException if the requesting user is not a channel member
      */
-    public List<MessageResponseDto> getRecentMessages(Long channelId) {
+    public List<MessageResponseDto> getRecentMessages(Long channelId, String username) {
         requireChannelExists(channelId);
+        requireChannelMember(channelId, username);
         return messageRepository.findTop50ByChannelIdOrderBySentAtDescIdDesc(channelId).stream()
                 .map(this::toResponse)
                 .toList();
@@ -79,8 +81,9 @@ public class MessageService {
      * @param size requested page size, capped by {@link #MAX_PAGE_SIZE}
      * @return message slice with a flag indicating whether another slice exists
      * @throws ResponseStatusException if pagination values are outside supported bounds or the channel is missing
+     * @throws SecurityException if the requesting user is not a channel member
      */
-    public Slice<MessageResponseDto> getMessagesPage(Long channelId, int page, int size) {
+    public Slice<MessageResponseDto> getMessagesPage(Long channelId, int page, int size, String username) {
         if (page < 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page index must be zero or greater.");
         }
@@ -90,8 +93,18 @@ public class MessageService {
         }
 
         requireChannelExists(channelId);
+        requireChannelMember(channelId, username);
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
         return messageRepository.findByChannelId(channelId, pageable).map(this::toResponse);
+    }
+
+    private void requireChannelMember(Long channelId, String username) {
+        Long userId = appUserRepository.findByUsername(username)
+                .map(AppUser::getId)
+                .orElseThrow(() -> new SecurityException("User is not a member of this channel."));
+        if (!channelMemberRepository.existsByChannelIdAndUserId(channelId, userId)) {
+            throw new SecurityException("User is not a member of this channel.");
+        }
     }
 
     private void requireChannelExists(Long channelId) {

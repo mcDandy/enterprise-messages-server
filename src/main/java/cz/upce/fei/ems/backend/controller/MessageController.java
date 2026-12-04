@@ -15,6 +15,7 @@ import org.springframework.data.domain.Slice;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 /**
@@ -34,12 +35,16 @@ public class MessageController {
             description = "Returns the latest 50 messages in the channel for initial rendering.",
             responses = {
                     @ApiResponse(responseCode = "200", description = "Messages retrieved successfully",
-                            content = @Content(schema = @Schema(implementation = MessageResponseDto.class)))
+                            content = @Content(schema = @Schema(implementation = MessageResponseDto.class))),
+                    @ApiResponse(responseCode = "403", description = "User is not a channel member",
+                            content = @Content)
             }
     )
     @GetMapping("/recent")
-    public ResponseEntity<List<MessageResponseDto>> getRecentMessages(@PathVariable @PositiveId Long channelId) {
-        return ResponseEntity.ok(messageService.getRecentMessages(channelId));
+    public ResponseEntity<List<MessageResponseDto>> getRecentMessages(
+            @PathVariable @PositiveId Long channelId,
+            Principal principal) {
+        return ResponseEntity.ok(messageService.getRecentMessages(channelId, principal.getName()));
     }
 
     @Operation(
@@ -57,6 +62,8 @@ public class MessageController {
                     @ApiResponse(responseCode = "400", description = "Invalid page or size parameter",
                             content = @Content),
                     @ApiResponse(responseCode = "404", description = "Channel not found",
+                            content = @Content),
+                    @ApiResponse(responseCode = "403", description = "User is not a channel member",
                             content = @Content)
             }
     )
@@ -64,7 +71,8 @@ public class MessageController {
     public ResponseEntity<Slice<MessageResponseDto>> getMessagesPage(
             @PathVariable @PositiveId Long channelId,
             @RequestParam(defaultValue = "0") @ValidPageIndex int page,
-            @RequestParam(defaultValue = "50") @ValidPageSize int size) {
-        return ResponseEntity.ok(messageService.getMessagesPage(channelId, page, size));
+            @RequestParam(defaultValue = "50") @ValidPageSize int size,
+            Principal principal) {
+        return ResponseEntity.ok(messageService.getMessagesPage(channelId, page, size, principal.getName()));
     }
 }

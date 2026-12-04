@@ -136,7 +136,7 @@ class MessageServiceUnitTest {
         when(channelRepository.existsById(999L)).thenReturn(false);
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> messageService.getRecentMessages(999L));
+                () -> messageService.getRecentMessages(999L, "sender"));
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         verify(messageRepository, never()).findTop50ByChannelIdOrderBySentAtDescIdDesc(999L);
@@ -147,7 +147,7 @@ class MessageServiceUnitTest {
         when(channelRepository.existsById(999L)).thenReturn(false);
 
         ResponseStatusException exception = assertThrows(ResponseStatusException.class,
-                () -> messageService.getMessagesPage(999L, 0, 50));
+                () -> messageService.getMessagesPage(999L, 0, 50, "sender"));
 
         assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
         verify(messageRepository, never()).findByChannelId(eq(999L), any());
@@ -156,15 +156,45 @@ class MessageServiceUnitTest {
     @Test
     void getMessagesPageRejectsInvalidPageAndSize() {
         ResponseStatusException negativePage = assertThrows(ResponseStatusException.class,
-                () -> messageService.getMessagesPage(999L, -1, 50));
+                () -> messageService.getMessagesPage(999L, -1, 50, "sender"));
         ResponseStatusException zeroSize = assertThrows(ResponseStatusException.class,
-                () -> messageService.getMessagesPage(999L, 0, 0));
+                () -> messageService.getMessagesPage(999L, 0, 0, "sender"));
         ResponseStatusException excessiveSize = assertThrows(ResponseStatusException.class,
-                () -> messageService.getMessagesPage(999L, 0, 101));
+                () -> messageService.getMessagesPage(999L, 0, 101, "sender"));
 
         assertEquals(HttpStatus.BAD_REQUEST, negativePage.getStatusCode());
         assertEquals(HttpStatus.BAD_REQUEST, zeroSize.getStatusCode());
         assertEquals(HttpStatus.BAD_REQUEST, excessiveSize.getStatusCode());
         verifyNoInteractions(channelRepository, messageRepository);
+    }
+
+    @Test
+    void getRecentMessagesRejectsNonMemberBeforeReadingMessages() {
+        when(channelRepository.existsById(10L)).thenReturn(true);
+        when(appUserRepository.findByUsername("outsider")).thenReturn(Optional.of(user(2L)));
+        when(channelMemberRepository.existsByChannelIdAndUserId(10L, 2L)).thenReturn(false);
+
+        assertThrows(SecurityException.class, () -> messageService.getRecentMessages(10L, "outsider"));
+
+        verify(messageRepository, never()).findTop50ByChannelIdOrderBySentAtDescIdDesc(10L);
+    }
+
+    @Test
+    void getMessagesPageRejectsNonMemberBeforeReadingMessages() {
+        when(channelRepository.existsById(10L)).thenReturn(true);
+        when(appUserRepository.findByUsername("outsider")).thenReturn(Optional.of(user(2L)));
+        when(channelMemberRepository.existsByChannelIdAndUserId(10L, 2L)).thenReturn(false);
+
+        assertThrows(SecurityException.class,
+                () -> messageService.getMessagesPage(10L, 0, 50, "outsider"));
+
+        verify(messageRepository, never()).findByChannelId(eq(10L), any());
+    }
+
+    private static AppUser user(Long id) {
+        AppUser user = new AppUser();
+        user.setId(id);
+        user.setUsername("user-" + id);
+        return user;
     }
 }
