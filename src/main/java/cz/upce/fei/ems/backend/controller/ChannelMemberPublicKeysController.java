@@ -30,6 +30,11 @@ public class ChannelMemberPublicKeysController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "Keys retrieved successfully",
                             content = @Content(schema = @Schema(implementation = UserKeyResponseDto.class))),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "User is not a member of the channel",
+                            content = @Content
+                    ),
                     @ApiResponse(responseCode = "404", description = "Channel not found", content = @Content)
             }
     )

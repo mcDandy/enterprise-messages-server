@@ -9,8 +9,10 @@ import cz.upce.fei.ems.backend.dto.UpdateChannelRequestDto;
 import cz.upce.fei.ems.backend.dto.UserKeyResponseDto;
 import cz.upce.fei.ems.backend.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Objects;
@@ -38,18 +40,23 @@ public class ChannelService {
      *
      * @return empty when the parent server does not exist; otherwise a possibly empty list
      */
-    public Optional<List<ChannelResponseDto>> getChannelsByServerId(Long serverId) {
+    public Optional<List<ChannelResponseDto>> getChannelsByServerId(Long serverId, String username) {
         if (!messageServerRepository.existsById(serverId)) {
             return Optional.empty();
         }
+        requireServerMember(serverId, username);
         return Optional.of(channelRepository.findByServerIdOrderByNameAsc(serverId).stream()
                 .map(ChannelResponseDto::fromEntity)
                 .toList());
     }
 
-    /** @return the channel representation, or empty when no channel has the requested ID */
-    public Optional<ChannelResponseDto> getChannelById(Long channelId) {
-        return channelRepository.findById(channelId).map(ChannelResponseDto::fromEntity);
+    /** @return the channel representation, or empty when no channel has the requested ID
+     *  @throws SecurityException when the requester is not a channel member */
+    public Optional<ChannelResponseDto> getChannelById(Long channelId, String username) {
+        return channelRepository.findById(channelId).map(channel -> {
+            requireChannelMember(channelId, username);
+            return ChannelResponseDto.fromEntity(channel);
+        });
     }
 
     /**
@@ -135,16 +142,39 @@ public class ChannelService {
      * Members without a current key are omitted.
      */
     public List<UserKeyResponseDto> getActivePublicKeysForChannel(Long channelId, String username) {
+        if (!channelRepository.existsById(channelId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Channel not found.");
+        }
+        Long requesterId = requireChannelMember(channelId, username);
         List<Long> userIds = new java.util.ArrayList<>(channelMemberRepository.findByChannelId(channelId).stream()
                 .map(ChannelMember::getUserId)
                 .toList());
-        appUserRepository.findByUsername(username).ifPresent(user -> userIds.remove(user.getId()));
+        userIds.remove(requesterId);
 
         return userIds.stream()
                 .map(userId -> userKeyRepository.findByUserIdAndRevokedAtIsNull(userId).orElse(null))
                 .filter(Objects::nonNull)
                 .map(UserKeyResponseDto::fromEntity)
                 .toList();
+    }
+
+    private void requireServerMember(Long serverId, String username) {
+        Long requesterId = appUserRepository.findByUsername(username)
+                .map(AppUser::getId)
+                .orElseThrow(() -> new SecurityException("You are not a member of this server."));
+        if (!serverMemberRepository.existsByServerIdAndUserId(serverId, requesterId)) {
+            throw new SecurityException("You are not a member of this server.");
+        }
+    }
+
+    private Long requireChannelMember(Long channelId, String username) {
+        Long requesterId = appUserRepository.findByUsername(username)
+                .map(AppUser::getId)
+                .orElseThrow(() -> new SecurityException("You are not a member of this channel."));
+        if (!channelMemberRepository.existsByChannelIdAndUserId(channelId, requesterId)) {
+            throw new SecurityException("You are not a member of this channel.");
+        }
+        return requesterId;
     }
 
     /**

@@ -69,12 +69,15 @@ public class MessageServerController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "Server found",
                             content = @Content(schema = @Schema(implementation = ServerResponseDto.class))),
+                    @ApiResponse(responseCode = "403", description = "User is not a member of the server", content = @Content),
                     @ApiResponse(responseCode = "404", description = "Server not found", content = @Content)
             }
     )
     @GetMapping("/{id}")
-    public ResponseEntity<ServerResponseDto> getServer(@PathVariable @PositiveId Long id) {
-        return serverService.getServer(id)
+    public ResponseEntity<ServerResponseDto> getServer(
+            @PathVariable @PositiveId Long id,
+            Principal principal) {
+        return serverService.getServer(id, principal.getName())
                 .map(ResponseEntity::ok)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Server not found."));
     }

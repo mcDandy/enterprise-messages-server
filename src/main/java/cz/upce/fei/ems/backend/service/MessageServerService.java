@@ -73,9 +73,21 @@ public class MessageServerService {
         return ServerResponseDto.fromEntity(savedServer);
     }
 
-    /** @return the requested server, or empty when it does not exist */
-    public Optional<ServerResponseDto> getServer(Long serverId) {
-        return serverRepository.findById(serverId).map(ServerResponseDto::fromEntity);
+    /**
+     * Returns server details after confirming the requester belongs to the server.
+     *
+     * @return the requested server, or empty when it does not exist
+     * @throws SecurityException when the requester is not a server member
+     */
+    public Optional<ServerResponseDto> getServer(Long serverId, String username) {
+        return serverRepository.findById(serverId).map(server -> {
+            AppUser requester = appUserRepository.findByUsername(username)
+                    .orElseThrow(() -> new SecurityException("You are not a member of this server."));
+            if (!serverMemberRepository.existsByServerIdAndUserId(serverId, requester.getId())) {
+                throw new SecurityException("You are not a member of this server.");
+            }
+            return ServerResponseDto.fromEntity(server);
+        });
     }
 
     /** @return whether the server is a direct-message server */

@@ -105,6 +105,27 @@ class MessageServerServiceUnitTest {
     }
 
     @Test
+    void getServerReturnsDetailsForMember() {
+        when(serverRepository.findById(10L)).thenReturn(Optional.of(server));
+        when(appUserRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+        when(serverMemberRepository.existsByServerIdAndUserId(10L, 1L)).thenReturn(true);
+
+        var result = messageServerService.getServer(10L, "testuser");
+
+        assertTrue(result.isPresent());
+        assertEquals("test-server", result.orElseThrow().getName());
+    }
+
+    @Test
+    void getServerDeniesDetailsToNonMember() {
+        when(serverRepository.findById(10L)).thenReturn(Optional.of(server));
+        when(appUserRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+        when(serverMemberRepository.existsByServerIdAndUserId(10L, 1L)).thenReturn(false);
+
+        assertThrows(SecurityException.class, () -> messageServerService.getServer(10L, "testuser"));
+    }
+
+    @Test
     void testDeleteServerForbidden() {
         when(serverRepository.findById(10L)).thenReturn(Optional.of(server));
         when(appUserRepository.findByUsername("testuser")).thenReturn(Optional.of(user));

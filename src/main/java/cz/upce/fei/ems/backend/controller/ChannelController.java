@@ -38,12 +38,15 @@ public class ChannelController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "List of channels retrieved successfully",
                             content = @Content(schema = @Schema(implementation = ChannelResponseDto.class))),
+                    @ApiResponse(responseCode = "403", description = "User is not a member of the server", content = @Content),
                     @ApiResponse(responseCode = "404", description = "Server not found", content = @Content)
             }
     )
     @GetMapping("/api/servers/{serverId}/channels")
-    public ResponseEntity<List<ChannelResponseDto>> getChannels(@PathVariable @PositiveId Long serverId) {
-        return channelService.getChannelsByServerId(serverId)
+    public ResponseEntity<List<ChannelResponseDto>> getChannels(
+            @PathVariable @PositiveId Long serverId,
+            Principal principal) {
+        return channelService.getChannelsByServerId(serverId, principal.getName())
                 .map(ResponseEntity::ok)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Server not found."));
     }
@@ -54,12 +57,15 @@ public class ChannelController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "Channel found",
                             content = @Content(schema = @Schema(implementation = ChannelResponseDto.class))),
+                    @ApiResponse(responseCode = "403", description = "User is not a member of the channel", content = @Content),
                     @ApiResponse(responseCode = "404", description = "Channel not found", content = @Content)
             }
     )
     @GetMapping("/api/channels/{channelId}")
-    public ResponseEntity<ChannelResponseDto> getChannel(@PathVariable @PositiveId Long channelId) {
-        return channelService.getChannelById(channelId)
+    public ResponseEntity<ChannelResponseDto> getChannel(
+            @PathVariable @PositiveId Long channelId,
+            Principal principal) {
+        return channelService.getChannelById(channelId, principal.getName())
                 .map(ResponseEntity::ok)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Channel not found."));
     }

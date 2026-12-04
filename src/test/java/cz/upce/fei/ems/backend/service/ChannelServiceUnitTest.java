@@ -53,8 +53,19 @@ class ChannelServiceUnitTest {
     @Test
     void testGetChannelById() {
         when(channelRepository.findById(10L)).thenReturn(Optional.of(channel));
-        ChannelResponseDto found = channelService.getChannelById(10L).orElseThrow();
+        when(appUserRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+        when(channelMemberRepository.existsByChannelIdAndUserId(10L, 1L)).thenReturn(true);
+        ChannelResponseDto found = channelService.getChannelById(10L, "testuser").orElseThrow();
         assertEquals("general", found.getName());
+    }
+
+    @Test
+    void testGetChannelByIdForbiddenForNonMember() {
+        when(channelRepository.findById(10L)).thenReturn(Optional.of(channel));
+        when(appUserRepository.findByUsername("testuser")).thenReturn(Optional.of(user));
+        when(channelMemberRepository.existsByChannelIdAndUserId(10L, 1L)).thenReturn(false);
+
+        assertThrows(SecurityException.class, () -> channelService.getChannelById(10L, "testuser"));
     }
 
     @Test
