@@ -105,6 +105,25 @@ class ChannelMembershipServiceUnitTest {
     }
 
     @Test
+    void addMemberRejectsThirdMemberInDirectChannelBeforeChangingMembershipOrKey() {
+        when(channelRepository.findById(1L)).thenReturn(Optional.of(channel));
+        when(serverService.isUserAdmin(10L, "admin")).thenReturn(true);
+        when(serverService.isDirectServer(10L)).thenReturn(true);
+        ChannelMember first = new ChannelMember();
+        first.setUserId(1L);
+        ChannelMember second = new ChannelMember();
+        second.setUserId(2L);
+        when(channelMemberRepository.findByChannelId(1L)).thenReturn(List.of(first, second));
+
+        assertThrows(IllegalStateException.class, () -> channelMembershipService.addMemberWithKeyEnvelopes(
+                1L, List.of(envelope(1L, "AQ=="), envelope(2L, "Ag=="), envelope(3L, "Aw==")), "admin"));
+
+        verify(channelMemberRepository, never()).save(any());
+        verifyNoInteractions(keyRotationService);
+        verify(appUserRepository, never()).findById(3L);
+    }
+
+    @Test
     void getChannelMembersRejectsNonMemberBeforeListingMemberships() {
         AppUser outsider = new AppUser();
         outsider.setId(8L);

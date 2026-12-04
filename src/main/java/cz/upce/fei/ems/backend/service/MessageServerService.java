@@ -9,8 +9,10 @@ import cz.upce.fei.ems.backend.repository.ChannelRepository;
 import cz.upce.fei.ems.backend.repository.MessageServerRepository;
 import cz.upce.fei.ems.backend.repository.ServerMemberRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
@@ -74,6 +76,13 @@ public class MessageServerService {
     /** @return the requested server, or empty when it does not exist */
     public Optional<ServerResponseDto> getServer(Long serverId) {
         return serverRepository.findById(serverId).map(ServerResponseDto::fromEntity);
+    }
+
+    /** @return whether the server is a direct-message server */
+    public boolean isDirectServer(Long serverId) {
+        MessageServer server = serverRepository.findById(serverId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Server not found."));
+        return server.getType() == MessageServerType.DIRECT;
     }
 
     /**

@@ -115,6 +115,9 @@ public class ChannelMembershipService {
     /**
      * Adds the single user identified by the new envelope recipient and distributes a new key
      * to exactly the resulting channel membership.
+     * Direct-server channels are limited to two members.
+     *
+     * @throws IllegalStateException if adding the user would exceed the direct-channel member limit
      */
     @Transactional
     public void addMemberWithKeyEnvelopes(
@@ -137,6 +140,9 @@ public class ChannelMembershipService {
         }
 
         Long targetUserId = addedUserIds.iterator().next();
+        if (serverService.isDirectServer(channel.getServerId()) && currentMemberIds.size() >= 2) {
+            throw new IllegalStateException("Direct channels can have at most two members.");
+        }
         appUserRepository.findById(targetUserId)
                 .orElseThrow(() -> new IllegalArgumentException("Target user with ID " + targetUserId + " not found"));
         ensureServerMembership(channel, targetUserId);

@@ -94,6 +94,50 @@ public class ChannelMembershipRestApiIntegrationTest extends BaseRestApiIntegrat
     }
 
     @Test
+    void directChannelAllowsTwoMembersButRejectsThird() throws Exception {
+        String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
+        String adminUsername = "direct_admin_" + suffix;
+        String secondUsername = "direct_second_" + suffix;
+        String thirdUsername = "direct_third_" + suffix;
+        String adminToken = loginAndGetToken(adminUsername, "Password123!");
+        loginAndGetToken(secondUsername, "Password123!");
+        loginAndGetToken(thirdUsername, "Password123!");
+        Long adminId = userRepository.findByUsername(adminUsername).orElseThrow().getId();
+        Long secondId = userRepository.findByUsername(secondUsername).orElseThrow().getId();
+        Long thirdId = userRepository.findByUsername(thirdUsername).orElseThrow().getId();
+
+        CreateServerRequestDto serverRequest = new CreateServerRequestDto();
+        serverRequest.setName("Direct member limit " + suffix);
+        serverRequest.setType(MessageServerType.DIRECT);
+        Long serverId = objectMapper.readTree(post("/api/servers", adminToken, serverRequest).body())
+                .get("id").asLong();
+
+        CreateChannelRequestDto channelRequest = new CreateChannelRequestDto();
+        channelRequest.setName("direct-member-limit-" + suffix);
+        Long channelId = objectMapper.readTree(
+                post("/api/servers/" + serverId + "/channels", adminToken, channelRequest).body())
+                .get("id").asLong();
+
+        List<ChannelKeyEnvelopeDto> secondMemberEnvelope = List.of(
+                envelope(adminId, "AQ=="), envelope(secondId, "Ag=="));
+        assertEquals(200, post("/api/channels/" + channelId + "/members", adminToken,
+                secondMemberEnvelope).statusCode());
+        Long keyIdBeforeThirdAdd = channelKeyRepository.findByChannelIdAndInvalidatedAtIsNull(channelId)
+                .orElseThrow().getId();
+
+        List<ChannelKeyEnvelopeDto> thirdMemberEnvelopes = List.of(
+                envelope(adminId, "AQ=="), envelope(secondId, "Ag=="), envelope(thirdId, "Aw=="));
+        HttpResponse<String> response = post(
+                "/api/channels/" + channelId + "/members", adminToken, thirdMemberEnvelopes);
+
+        assertEquals(409, response.statusCode(), response.body());
+        assertEquals(keyIdBeforeThirdAdd,
+                channelKeyRepository.findByChannelIdAndInvalidatedAtIsNull(channelId).orElseThrow().getId());
+        JsonNode members = objectMapper.readTree(get("/api/channels/" + channelId + "/members", adminToken).body());
+        assertEquals(2, members.size());
+    }
+
+    @Test
     void shouldForbidServerMemberWhoIsNotChannelMemberFromListingChannelMembers() throws Exception {
         String suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8);
         String adminUsername = "channel_list_admin_" + suffix;

@@ -48,6 +48,7 @@ class MessageServerServiceUnitTest {
         server = new MessageServer();
         server.setId(10L);
         server.setName("test-server");
+        server.setType(MessageServerType.ORGANIZATION);
     }
 
     @Test
@@ -86,6 +87,21 @@ class MessageServerServiceUnitTest {
         when(serverMemberRepository.findByServerIdAndUserId(10L, 1L)).thenReturn(Optional.of(member));
 
         assertFalse(messageServerService.isUserAdmin(10L, "testuser"));
+    }
+
+    @Test
+    void testIsDirectServer() {
+        server.setType(MessageServerType.DIRECT);
+        when(serverRepository.findById(10L)).thenReturn(Optional.of(server));
+
+        assertTrue(messageServerService.isDirectServer(10L));
+    }
+
+    @Test
+    void testIsNotDirectServer() {
+        when(serverRepository.findById(10L)).thenReturn(Optional.of(server));
+
+        assertFalse(messageServerService.isDirectServer(10L));
     }
 
     @Test
