@@ -26,6 +26,13 @@ public class ServerMembershipRestApiIntegrationTest extends BaseRestApiIntegrati
     @Autowired
     private ServerMemberRepository serverMemberRepository;
 
+    private static ChannelMember channelMember(Long channelId, Long userId) {
+        ChannelMember member = new ChannelMember();
+        member.setChannelId(channelId);
+        member.setUserId(userId);
+        return member;
+    }
+
     @Test
     void shouldAddAndRemoveMember() throws Exception {
         String adminToken = loginAndGetToken("srv_admin", "Password123!");
@@ -167,12 +174,5 @@ public class ServerMembershipRestApiIntegrationTest extends BaseRestApiIntegrati
         HttpResponse<String> response = post("/api/servers/" + serverId + "/channels", adminToken, request);
         assertEquals(201, response.statusCode(), response.body());
         return objectMapper.readTree(response.body()).get("id").asLong();
-    }
-
-    private static ChannelMember channelMember(Long channelId, Long userId) {
-        ChannelMember member = new ChannelMember();
-        member.setChannelId(channelId);
-        member.setUserId(userId);
-        return member;
     }
 }

@@ -55,7 +55,7 @@ public class MessageService {
      * @param channelId channel whose history is requested
      * @return recent message representations
      * @throws ResponseStatusException with {@code 404 Not Found} if the channel does not exist
-     * @throws SecurityException if the requesting user is not a channel member
+     * @throws SecurityException       if the requesting user is not a channel member
      */
     public List<MessageResponseDto> getRecentMessages(Long channelId, String username) {
         requireChannelExists(channelId);
@@ -69,11 +69,11 @@ public class MessageService {
      * Returns one bounded history slice ordered by descending message ID.
      *
      * @param channelId channel whose history is requested
-     * @param page zero-based page index
-     * @param size requested page size, capped by {@link #MAX_PAGE_SIZE}
+     * @param page      zero-based page index
+     * @param size      requested page size, capped by {@link #MAX_PAGE_SIZE}
      * @return message slice with a flag indicating whether another slice exists
      * @throws ResponseStatusException if pagination values are outside supported bounds or the channel is missing
-     * @throws SecurityException if the requesting user is not a channel member
+     * @throws SecurityException       if the requesting user is not a channel member
      */
     public Slice<MessageResponseDto> getMessagesPage(Long channelId, int page, int size, String username) {
         if (page < 0) {
@@ -118,10 +118,10 @@ public class MessageService {
      * attempts online delivery only after the database transaction commits.
      *
      * @param senderUsername authenticated sender
-     * @param channelId destination channel
-     * @param channelKeyId active channel-key row used to encrypt the message, or {@code null} if no key is active
-     * @param ciphertext opaque encrypted message bytes
-     * @param packet complete protocol packet to enqueue and dispatch
+     * @param channelId      destination channel
+     * @param channelKeyId   active channel-key row used to encrypt the message, or {@code null} if no key is active
+     * @param ciphertext     opaque encrypted message bytes
+     * @param packet         complete protocol packet to enqueue and dispatch
      * @throws IllegalStateException if no active channel key is available
      */
     @Transactional

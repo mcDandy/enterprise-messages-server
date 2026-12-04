@@ -1,4 +1,3 @@
-
 package cz.upce.fei.ems.backend.service;
 
 import cz.upce.fei.ems.backend.domain.AppUser;
@@ -70,7 +69,7 @@ public class AuthService {
      * @param request validated login credentials
      * @return a newly issued access token and its metadata
      * @throws ResponseStatusException when the account does not exist or the password is incorrect
-     * @throws SecurityException when the account is banned
+     * @throws SecurityException       when the account is banned
      */
     public AuthResponseDto authenticate(LoginRequestDto request) {
         AppUser user = userRepository.findByUsername(request.getUsername())

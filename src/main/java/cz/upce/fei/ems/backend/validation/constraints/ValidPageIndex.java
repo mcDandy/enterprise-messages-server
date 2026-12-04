@@ -6,7 +6,9 @@ import jakarta.validation.constraints.Min;
 
 import java.lang.annotation.*;
 
-/** Restricts a page index to the inclusive range from 0 through 10,000. */
+/**
+ * Restricts a page index to the inclusive range from 0 through 10,000.
+ */
 @Documented
 @Min(value = 0, message = "Page index must be zero or greater")
 @jakarta.validation.constraints.Max(value = 10_000, message = "Page index must not exceed 10000")
@@ -15,6 +17,8 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidPageIndex {
     String message() default "Page index must be between 0 and 10000";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

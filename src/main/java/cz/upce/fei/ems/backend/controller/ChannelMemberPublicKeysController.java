@@ -27,6 +27,7 @@ import java.util.List;
 public class ChannelMemberPublicKeysController {
 
     private final ChannelService channelService;
+
     @Operation(
             summary = "Get active public keys for all peers in a channel, key of token owner will not be included",
             responses = {

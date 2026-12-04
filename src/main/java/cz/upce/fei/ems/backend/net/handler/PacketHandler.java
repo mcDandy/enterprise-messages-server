@@ -20,7 +20,7 @@ public interface PacketHandler {
      * Processes one decoded packet for the authenticated session.
      *
      * @param session authenticated sender session
-     * @param packet decoded packet routed to this handler
+     * @param packet  decoded packet routed to this handler
      * @throws Exception when packet handling or an outbound WebSocket write fails
      */
     void handle(WebSocketSession session, Packet packet) throws Exception;

@@ -26,12 +26,14 @@ public class AdminController {
     /**
      * Bans the target account globally and disconnects its active WebSocket session.
      *
-     * @param id account ID to ban
+     * @param id    account ID to ban
      * @param admin authenticated main administrator
      * @return JSON acknowledgement
      */
     @PostMapping("/{id}/ban")
-    public ResponseEntity<ActionResponseDto> banUser(@PathVariable @PositiveId Long id, @AuthenticationPrincipal AppUser admin) {
+    public ResponseEntity<ActionResponseDto> banUser(
+            @PathVariable @PositiveId Long id, @AuthenticationPrincipal AppUser admin
+    ) {
         banService.banUserGlobally(admin.getId(), id);
         return ResponseEntity.ok(ActionResponseDto.completed());
     }
@@ -39,12 +41,14 @@ public class AdminController {
     /**
      * Removes the target account’s global ban.
      *
-     * @param id account ID to unban
+     * @param id    account ID to unban
      * @param admin authenticated main administrator
      * @return JSON acknowledgement
      */
     @PostMapping("/{id}/unban")
-    public ResponseEntity<ActionResponseDto> unbanUser(@PathVariable @PositiveId Long id, @AuthenticationPrincipal AppUser admin) {
+    public ResponseEntity<ActionResponseDto> unbanUser(
+            @PathVariable @PositiveId Long id, @AuthenticationPrincipal AppUser admin
+    ) {
         banService.unbanUserGlobally(admin.getId(), id);
         return ResponseEntity.ok(ActionResponseDto.completed());
     }

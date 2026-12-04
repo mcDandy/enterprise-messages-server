@@ -13,7 +13,10 @@ import java.util.Optional;
 
 public interface ServerMemberRepository extends JpaRepository<MessageServerMember, MessageServerMemberId> {
     List<MessageServerMember> findByUserId(Long userId);
+
     List<MessageServerMember> findByServerId(Long serverId);
+
     boolean existsByServerIdAndUserId(Long serverId, Long userId);
+
     Optional<MessageServerMember> findByServerIdAndUserId(Long serverId, Long userId);
 }

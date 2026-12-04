@@ -21,9 +21,9 @@ public class BanService {
     /**
      * Globally bans a non-admin account and closes its active WebSocket session.
      *
-     * @param adminUserId account ID of the acting main administrator
+     * @param adminUserId  account ID of the acting main administrator
      * @param targetUserId account ID to ban
-     * @throws SecurityException when the actor is not a main administrator
+     * @throws SecurityException     when the actor is not a main administrator
      * @throws IllegalStateException when the actor targets themself or another main administrator
      */
     @Transactional
@@ -55,7 +55,7 @@ public class BanService {
     /**
      * Clears a global ban after verifying the actor is a main administrator.
      *
-     * @param adminUserId account ID of the acting main administrator
+     * @param adminUserId  account ID of the acting main administrator
      * @param targetUserId account ID to unban
      * @throws SecurityException when the actor is not a main administrator
      */

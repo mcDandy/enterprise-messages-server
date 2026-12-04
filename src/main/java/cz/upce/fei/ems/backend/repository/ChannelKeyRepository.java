@@ -15,6 +15,7 @@ import java.util.UUID;
 
 public interface ChannelKeyRepository extends JpaRepository<ChannelKey, Long> {
     Optional<ChannelKey> findByChannelIdAndInvalidatedAtIsNull(Long channelId);
+
     Optional<ChannelKey> findByChannelIdAndVersion(Long channelId, UUID version);
 
     @Modifying

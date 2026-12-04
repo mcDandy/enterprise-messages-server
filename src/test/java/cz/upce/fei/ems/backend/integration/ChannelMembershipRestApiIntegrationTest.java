@@ -25,6 +25,13 @@ public class ChannelMembershipRestApiIntegrationTest extends BaseRestApiIntegrat
     @Autowired
     private PostgresUserQueue userQueue;
 
+    private static ChannelKeyEnvelopeDto envelope(Long userId, String ciphertext) {
+        ChannelKeyEnvelopeDto envelope = new ChannelKeyEnvelopeDto();
+        envelope.setUserId(userId);
+        envelope.setCiphertext(ciphertext);
+        return envelope;
+    }
+
     @Test
     void shouldAddAndRemoveMember() throws Exception {
         String suffix = UUID.randomUUID().toString().replace("-", "");
@@ -115,7 +122,7 @@ public class ChannelMembershipRestApiIntegrationTest extends BaseRestApiIntegrat
         CreateChannelRequestDto channelRequest = new CreateChannelRequestDto();
         channelRequest.setName("direct-member-limit-" + suffix);
         Long channelId = objectMapper.readTree(
-                post("/api/servers/" + serverId + "/channels", adminToken, channelRequest).body())
+                        post("/api/servers/" + serverId + "/channels", adminToken, channelRequest).body())
                 .get("id").asLong();
 
         List<ChannelKeyEnvelopeDto> secondMemberEnvelope = List.of(
@@ -160,7 +167,7 @@ public class ChannelMembershipRestApiIntegrationTest extends BaseRestApiIntegrat
         CreateChannelRequestDto channelRequest = new CreateChannelRequestDto();
         channelRequest.setName("channel-member-list-" + suffix);
         Long channelId = objectMapper.readTree(
-                post("/api/servers/" + serverId + "/channels", adminToken, channelRequest).body())
+                        post("/api/servers/" + serverId + "/channels", adminToken, channelRequest).body())
                 .get("id").asLong();
 
         HttpResponse<String> response = get("/api/channels/" + channelId + "/members", outsiderToken);
@@ -244,13 +251,6 @@ public class ChannelMembershipRestApiIntegrationTest extends BaseRestApiIntegrat
             if (member.get("userId").asLong() == peerId) peerRemains = true;
         }
         assertTrue(peerRemains);
-    }
-
-    private static ChannelKeyEnvelopeDto envelope(Long userId, String ciphertext) {
-        ChannelKeyEnvelopeDto envelope = new ChannelKeyEnvelopeDto();
-        envelope.setUserId(userId);
-        envelope.setCiphertext(ciphertext);
-        return envelope;
     }
 
 }

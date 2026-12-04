@@ -20,7 +20,7 @@ public class MessageRestApiIntegrationTest extends BaseRestApiIntegrationTest {
 
     @Autowired
     private MessageRepository messageRepository;
-    
+
     @Autowired
     private ChannelKeyRepository channelKeyRepository;
 
@@ -40,7 +40,7 @@ public class MessageRestApiIntegrationTest extends BaseRestApiIntegrationTest {
         channelReq.setName("Msg Channel");
         HttpResponse<String> channelResp = post("/api/servers/" + serverId + "/channels", token, channelReq);
         Long channelId = objectMapper.readTree(channelResp.body()).get("id").asLong();
-        
+
         // This test exercises message history, so create its key fixture directly.
         ChannelKey key = new ChannelKey();
         key.setChannelId(channelId);
@@ -57,7 +57,7 @@ public class MessageRestApiIntegrationTest extends BaseRestApiIntegrationTest {
 
         HttpResponse<String> response = get("/api/channels/" + channelId + "/messages/recent", token);
         assertEquals(200, response.statusCode());
-        
+
         JsonNode node = objectMapper.readTree(response.body());
         assertTrue(node.isArray());
         assertEquals(1, node.size());

@@ -28,7 +28,7 @@ public class SessionRegistry {
      * Registers the user’s current session and closes any previously registered session for that user.
      *
      * @param username authenticated session owner
-     * @param session newly established WebSocket session
+     * @param session  newly established WebSocket session
      */
     public void registerSession(String username, WebSocketSession session) {
         WebSocketSession previous = activeSessions.put(username, session);
@@ -52,45 +52,23 @@ public class SessionRegistry {
         }
     }
 
-    /** @return the registered session, or {@code null} when the user has no active session */
+    /**
+     * @return the registered session, or {@code null} when the user has no active session
+     */
     public WebSocketSession getSession(String username) {
         return activeSessions.get(username);
     }
 
-    /** @return whether the user has a registered, open WebSocket session */
-    public boolean isUserOnline(String username) {
-        WebSocketSession session = activeSessions.get(username);
-        return session != null && session.isOpen();
-    }
-
-    /** Adds a connected user to the in-memory broadcast set for a channel. */
+    /**
+     * Adds a connected user to the in-memory broadcast set for a channel.
+     */
     public void joinChannel(Long channelId, String username) {
         channelMembers.computeIfAbsent(channelId, k -> ConcurrentHashMap.newKeySet()).add(username);
     }
 
-    /** Removes a user from a channel broadcast set without affecting other channels. */
-    public void leaveChannel(Long channelId, String username) {
-        Set<String> members = channelMembers.get(channelId);
-        if (members != null) {
-            members.remove(username);
-        }
-    }
-
-    /** @return open sessions currently subscribed to the channel */
-    public Set<WebSocketSession> getSessionsInChannel(Long channelId) {
-        Set<String> usernames = channelMembers.getOrDefault(channelId, Set.of());
-        Set<WebSocketSession> sessions = ConcurrentHashMap.newKeySet();
-
-        for (String username : usernames) {
-            WebSocketSession session = activeSessions.get(username);
-            if (session != null && session.isOpen()) {
-                sessions.add(session);
-            }
-        }
-        return sessions;
-    }
-
-    /** Closes and removes a user session and clears the user from every channel broadcast set. */
+    /**
+     * Closes and removes a user session and clears the user from every channel broadcast set.
+     */
     public void removeAndCloseSession(String username) {
         WebSocketSession session = activeSessions.remove(username);
         if (session != null) {

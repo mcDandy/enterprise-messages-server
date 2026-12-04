@@ -37,7 +37,7 @@ public class ChannelMembershipService {
      * Advances delivery progress for a message acknowledgement.
      *
      * @param messageId acknowledged application message ID
-     * @param userId recipient account ID
+     * @param userId    recipient account ID
      */
     @Transactional
     public void markAsDelivered(Long messageId, Long userId) {
@@ -48,7 +48,7 @@ public class ChannelMembershipService {
      * Advances read progress and publishes the changed member state after commit.
      *
      * @param messageId ID of the message that was read
-     * @param userId authenticated reader account ID
+     * @param userId    authenticated reader account ID
      */
     @Transactional
     public void markAsRead(Long messageId, Long userId) {
@@ -59,10 +59,10 @@ public class ChannelMembershipService {
      * Lists channel members with their current delivery and read positions.
      *
      * @param channelId channel whose memberships are requested
-     * @param username authenticated requester
+     * @param username  authenticated requester
      * @return current member state for every membership in the channel
      * @throws ResponseStatusException if the channel does not exist
-     * @throws SecurityException if the requester is not a member of the channel
+     * @throws SecurityException       if the requester is not a member of the channel
      */
     public List<ChannelMemberResponseDto> getChannelMembers(Long channelId, String username) {
         if (!channelRepository.existsById(channelId)) {
@@ -152,8 +152,8 @@ public class ChannelMembershipService {
      * A missing membership is treated as an idempotent no-op; the channel must exist and the actor
      * must be a server administrator.
      *
-     * @param channelId channel containing the membership
-     * @param targetUserId account to remove
+     * @param channelId     channel containing the membership
+     * @param targetUserId  account to remove
      * @param adminUsername actor whose server role is checked
      */
     @Transactional

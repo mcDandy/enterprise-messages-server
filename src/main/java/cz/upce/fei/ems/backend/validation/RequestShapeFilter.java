@@ -19,7 +19,9 @@ import java.util.Enumeration;
 import java.util.Locale;
 import java.util.Set;
 
-/** Rejects ambiguous HTTP inputs before security and MVC bind request parameters. */
+/**
+ * Rejects ambiguous HTTP inputs before security and MVC bind request parameters.
+ */
 @Component
 @Order(Ordered.HIGHEST_PRECEDENCE + 30)
 public class RequestShapeFilter extends OncePerRequestFilter {
@@ -57,11 +59,21 @@ public class RequestShapeFilter extends OncePerRequestFilter {
         if (!hasValidBodyEncoding(request, response)) return;
         try {
             if (hasDuplicateParameters(request)) {
-                reject(request, response, HttpStatus.BAD_REQUEST, "Duplicate request parameters are not allowed.");
+                reject(
+                        request,
+                        response,
+                        HttpStatus.BAD_REQUEST,
+                        "Duplicate request parameters are not allowed."
+                );
                 return;
             }
         } catch (IllegalStateException | IllegalArgumentException exception) {
-            reject(request, response, HttpStatus.BAD_REQUEST, "Request parameters are malformed or exceed limits.");
+            reject(
+                    request,
+                    response,
+                    HttpStatus.BAD_REQUEST,
+                    "Request parameters are malformed or exceed limits."
+            );
             return;
         }
         chain.doFilter(request, response);
@@ -100,7 +112,9 @@ public class RequestShapeFilter extends OncePerRequestFilter {
         boolean hasBody = request.getContentLengthLong() > 0 || request.getHeader("Transfer-Encoding") != null;
         if (bodylessEndpoint) {
             if (hasBody) {
-                reject(request, response, HttpStatus.BAD_REQUEST, "This endpoint does not accept a request body.");
+                reject(
+                        request, response, HttpStatus.BAD_REQUEST, "This endpoint does not accept a request body."
+                );
                 return false;
             }
             return true;
@@ -108,13 +122,17 @@ public class RequestShapeFilter extends OncePerRequestFilter {
         boolean bodyCapableMethod = Set.of("POST", "PUT", "PATCH").contains(method);
         if (!hasBody && !bodyCapableMethod) return true;
         if (!bodyCapableMethod) {
-            reject(request, response, HttpStatus.BAD_REQUEST, "This HTTP method does not accept a request body.");
+            reject(
+                    request, response, HttpStatus.BAD_REQUEST, "This HTTP method does not accept a request body."
+            );
             return false;
         }
 
         String contentType = request.getContentType();
         if (contentType == null) {
-            reject(request, response, HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/json.");
+            reject(
+                    request, response, HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Content-Type must be application/json."
+            );
             return false;
         }
 
@@ -134,7 +152,12 @@ public class RequestShapeFilter extends OncePerRequestFilter {
         }
         try {
             if (mediaType.getCharset() != null && !StandardCharsets.UTF_8.equals(mediaType.getCharset())) {
-                reject(request, response, HttpStatus.UNSUPPORTED_MEDIA_TYPE, "JSON request bodies must use UTF-8.");
+                reject(
+                        request,
+                        response,
+                        HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                        "JSON request bodies must use UTF-8."
+                );
                 return false;
             }
         } catch (IllegalArgumentException exception) {
@@ -151,7 +174,9 @@ public class RequestShapeFilter extends OncePerRequestFilter {
     }
 
     private boolean hasDuplicateParameters(HttpServletRequest request) {
-        return request.getParameterMap().values().stream().anyMatch(values -> values != null && values.length > 1);
+        return request.getParameterMap().values().stream().anyMatch(
+                values -> values != null && values.length > 1
+        );
     }
 
     private void reject(HttpServletRequest request, HttpServletResponse response,

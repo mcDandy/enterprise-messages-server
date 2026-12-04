@@ -56,6 +56,13 @@ class MessageServiceUnitTest {
 
     private AppUser sender;
 
+    private static AppUser user(Long id) {
+        AppUser user = new AppUser();
+        user.setId(id);
+        user.setUsername("user-" + id);
+        return user;
+    }
+
     @BeforeEach
     void setUp() {
         sender = new AppUser();
@@ -91,9 +98,9 @@ class MessageServiceUnitTest {
 
         verify(messageRepository).saveAndFlush(argThat(msg ->
                 msg.getChannelId().equals(10L) &&
-                msg.getChannelKeyId().equals(100L) &&
-                msg.getSenderId().equals(1L) &&
-                msg.getCiphertext() == ciphertext
+                        msg.getChannelKeyId().equals(100L) &&
+                        msg.getSenderId().equals(1L) &&
+                        msg.getCiphertext() == ciphertext
         ));
         ArgumentCaptor<byte[]> queuedFrame = ArgumentCaptor.forClass(byte[].class);
         InOrder saveBeforeQueue = inOrder(messageRepository, userQueue);
@@ -185,12 +192,5 @@ class MessageServiceUnitTest {
                 () -> messageService.getMessagesPage(10L, 0, 50, "outsider"));
 
         verify(messageRepository, never()).findByChannelId(eq(10L), any());
-    }
-
-    private static AppUser user(Long id) {
-        AppUser user = new AppUser();
-        user.setId(id);
-        user.setUsername("user-" + id);
-        return user;
     }
 }

@@ -1,4 +1,3 @@
-
 package cz.upce.fei.ems.backend.repository;
 
 import cz.upce.fei.ems.backend.domain.*;
@@ -22,11 +21,16 @@ import static org.junit.jupiter.api.Assertions.*;
 )
 class MessagePersistenceIntegrationTest {
 
-    @Autowired private AppUserRepository userRepository;
-    @Autowired private MessageServerRepository serverRepository;
-    @Autowired private ChannelRepository channelRepository;
-    @Autowired private ChannelKeyRepository keyRepository;
-    @Autowired private MessageRepository messageRepository;
+    @Autowired
+    private AppUserRepository userRepository;
+    @Autowired
+    private MessageServerRepository serverRepository;
+    @Autowired
+    private ChannelRepository channelRepository;
+    @Autowired
+    private ChannelKeyRepository keyRepository;
+    @Autowired
+    private MessageRepository messageRepository;
 
     @Test
     void shouldStoreMessagesWithDifferentKeyVersions() {

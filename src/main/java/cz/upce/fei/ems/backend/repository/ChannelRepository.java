@@ -13,7 +13,9 @@ import java.util.List;
 
 public interface ChannelRepository extends JpaRepository<Channel, Long> {
     List<Channel> findByServerIdOrderByNameAsc(Long serverId);
+
     boolean existsByServerIdAndName(Long serverId, String name);
+
     @Query("SELECT c FROM Channel c WHERE c.serverId = :serverId AND c.id IN " +
             "(SELECT cm.channelId FROM ChannelMember cm WHERE cm.userId = :userId)")
     List<Channel> findAccessibleChannelsByServerIdAndUserId(

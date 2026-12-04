@@ -17,9 +17,12 @@ public class RegistrationRequestValidator implements ConstraintValidator<ValidRe
     private final int passwordMinLength;
 
     public RegistrationRequestValidator(Environment environment) {
-        usernameMinLength = environment.getProperty("registration.username.min-length", Integer.class, 3);
-        usernameMaxLength = environment.getProperty("registration.username.max-length", Integer.class, 50);
-        passwordMinLength = environment.getProperty("registration.password.min-length", Integer.class, 6);
+        usernameMinLength = environment
+                .getProperty("registration.username.min-length", Integer.class, 3);
+        usernameMaxLength = environment
+                .getProperty("registration.username.max-length", Integer.class, 50);
+        passwordMinLength = environment
+                .getProperty("registration.password.min-length", Integer.class, 6);
     }
 
     @Override
@@ -32,7 +35,8 @@ public class RegistrationRequestValidator implements ConstraintValidator<ValidRe
                 || request.getUsername().length() > usernameMaxLength)) {
             context.disableDefaultConstraintViolation();
             context.buildConstraintViolationWithTemplate(
-                            "Uživatelské jméno musí mít " + usernameMinLength + " až " + usernameMaxLength + " znaků")
+                            "Uživatelské jméno musí mít "
+                                    + usernameMinLength + " až " + usernameMaxLength + " znaků")
                     .addPropertyNode("username")
                     .addConstraintViolation();
             valid = false;

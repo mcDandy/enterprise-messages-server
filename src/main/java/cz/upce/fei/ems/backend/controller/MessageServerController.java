@@ -68,7 +68,11 @@ public class MessageServerController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "Server found",
                             content = @Content(schema = @Schema(implementation = ServerResponseDto.class))),
-                    @ApiResponse(responseCode = "403", description = "User is not a member of the server", content = @Content),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "User is not a member of the server",
+                            content = @Content
+                    ),
                     @ApiResponse(responseCode = "404", description = "Server not found", content = @Content)
             }
     )

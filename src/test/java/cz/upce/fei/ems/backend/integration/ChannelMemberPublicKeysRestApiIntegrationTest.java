@@ -15,11 +15,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ChannelMemberPublicKeysRestApiIntegrationTest extends BaseRestApiIntegrationTest {
 
+    private static ChannelKeyEnvelopeDto envelope(Long userId, String ciphertext) {
+        ChannelKeyEnvelopeDto envelope = new ChannelKeyEnvelopeDto();
+        envelope.setUserId(userId);
+        envelope.setCiphertext(ciphertext);
+        return envelope;
+    }
+
     @Test
     void shouldGetChannelMemberPublicKeys() throws Exception {
         String adminToken = loginAndGetToken("key_admin", "Password123!");
         loginAndGetToken("key_peer", "Password123!");
-        
+
         // Create server and channel
         CreateServerRequestDto serverReq = new CreateServerRequestDto();
         serverReq.setName("Key Server");
@@ -43,7 +50,7 @@ public class ChannelMemberPublicKeysRestApiIntegrationTest extends BaseRestApiIn
         // Get keys as admin (should see peer's key)
         HttpResponse<String> keysResp = get("/api/channels/" + channelId + "/keys", adminToken);
         assertEquals(200, keysResp.statusCode());
-        
+
         JsonNode node = objectMapper.readTree(keysResp.body());
         assertTrue(node.isArray());
         boolean foundPeer = false;
@@ -54,12 +61,5 @@ public class ChannelMemberPublicKeysRestApiIntegrationTest extends BaseRestApiIn
             }
         }
         assertTrue(foundPeer);
-    }
-
-    private static ChannelKeyEnvelopeDto envelope(Long userId, String ciphertext) {
-        ChannelKeyEnvelopeDto envelope = new ChannelKeyEnvelopeDto();
-        envelope.setUserId(userId);
-        envelope.setCiphertext(ciphertext);
-        return envelope;
     }
 }

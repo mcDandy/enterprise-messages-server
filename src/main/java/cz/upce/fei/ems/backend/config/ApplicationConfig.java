@@ -26,7 +26,9 @@ public class ApplicationConfig {
 
     private final AppUserRepository userRepository;
 
-    /** Loads application users by username for Spring Security authentication. */
+    /**
+     * Loads application users by username for Spring Security authentication.
+     */
     @Bean
     public UserDetailsService userDetailsService() {
         return username ->
@@ -34,19 +36,25 @@ public class ApplicationConfig {
                         -> new UsernameNotFoundException("User not found"));
     }
 
-    /** Provides the password encoder used when storing and checking credentials. */
+    /**
+     * Provides the password encoder used when storing and checking credentials.
+     */
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    /** Exposes Spring Security’s configured authentication manager. */
+    /**
+     * Exposes Spring Security’s configured authentication manager.
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) {
         return config.getAuthenticationManager();
     }
 
-    /** Enables strict duplicate-key detection and disables permissive scalar coercion for JSON input. */
+    /**
+     * Enables strict duplicate-key detection and disables permissive scalar coercion for JSON input.
+     */
     @Bean
     public JsonMapperBuilderCustomizer strictJsonInput() {
         return builder -> builder

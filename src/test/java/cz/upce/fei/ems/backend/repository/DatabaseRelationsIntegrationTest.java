@@ -1,4 +1,3 @@
-
 package cz.upce.fei.ems.backend.repository;
 
 import cz.upce.fei.ems.backend.domain.*;

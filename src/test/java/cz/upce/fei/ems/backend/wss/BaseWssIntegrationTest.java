@@ -70,15 +70,15 @@ public abstract class BaseWssIntegrationTest extends BaseRestApiIntegrationTest 
     }
 
     protected class TestWebSocketClient extends BinaryWebSocketHandler {
-        private WebSocketSession session;
         private final BlockingQueue<Packet> receivedPackets = new LinkedBlockingQueue<>();
-
-        public void setSession(WebSocketSession session) {
-            this.session = session;
-        }
+        private WebSocketSession session;
 
         public WebSocketSession getSession() {
             return session;
+        }
+
+        public void setSession(WebSocketSession session) {
+            this.session = session;
         }
 
         @Override

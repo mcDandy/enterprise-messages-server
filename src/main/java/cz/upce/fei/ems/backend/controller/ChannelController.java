@@ -37,7 +37,9 @@ public class ChannelController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "List of channels retrieved successfully",
                             content = @Content(schema = @Schema(implementation = ChannelResponseDto.class))),
-                    @ApiResponse(responseCode = "403", description = "User is not a member of the server", content = @Content),
+                    @ApiResponse(
+                            responseCode = "403", description = "User is not a member of the server", content = @Content
+                    ),
                     @ApiResponse(responseCode = "404", description = "Server not found", content = @Content)
             }
     )
@@ -56,7 +58,11 @@ public class ChannelController {
             responses = {
                     @ApiResponse(responseCode = "200", description = "Channel found",
                             content = @Content(schema = @Schema(implementation = ChannelResponseDto.class))),
-                    @ApiResponse(responseCode = "403", description = "User is not a member of the channel", content = @Content),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "User is not a member of the channel",
+                            content = @Content
+                    ),
                     @ApiResponse(responseCode = "404", description = "Channel not found", content = @Content)
             }
     )

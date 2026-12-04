@@ -6,14 +6,19 @@ import jakarta.validation.Payload;
 
 import java.lang.annotation.*;
 
-/** Rejects control and bidirectional-formatting characters and surrounding whitespace. */
+/**
+ * Rejects control and bidirectional-formatting characters and surrounding whitespace.
+ */
 @Documented
 @Constraint(validatedBy = NoControlCharactersValidator.class)
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.ANNOTATION_TYPE,
         ElementType.TYPE_USE, ElementType.RECORD_COMPONENT})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface NoControlCharacters {
-    String message() default "Control and bidirectional formatting characters, and surrounding whitespace, are not allowed";
+    String message() default "Control and bidirectional formatting characters, " +
+            "and surrounding whitespace, are not allowed";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

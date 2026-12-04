@@ -115,12 +115,12 @@ class RequestValidationIntegrationTest extends BaseRestApiIntegrationTest {
     }
 
     private HttpResponse<String> postWithHeaders(String path, String body, String contentType,
-                                                String contentEncoding) throws Exception {
+                                                 String contentEncoding) throws Exception {
         return postWithHeaders(path, body, contentType, contentEncoding, null);
     }
 
     private HttpResponse<String> postWithHeaders(String path, String body, String contentType,
-                                                String contentEncoding, String token) throws Exception {
+                                                 String contentEncoding, String token) throws Exception {
         HttpRequest.Builder request = HttpRequest.newBuilder()
                 .uri(URI.create(getBaseUrl() + path))
                 .header(HttpHeaders.CONTENT_TYPE, contentType)

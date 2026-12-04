@@ -6,7 +6,9 @@ import jakarta.validation.Payload;
 
 import java.lang.annotation.*;
 
-/** Limits a string by its UTF-8 byte count rather than its UTF-16 character count. */
+/**
+ * Limits a string by its UTF-8 byte count rather than its UTF-16 character count.
+ */
 @Documented
 @Constraint(validatedBy = MaxUtf8BytesValidator.class)
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.ANNOTATION_TYPE,
@@ -14,7 +16,10 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface MaxUtf8Bytes {
     String message() default "Value exceeds the maximum UTF-8 byte length";
+
     int value();
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

@@ -48,6 +48,13 @@ class KeyRotationServiceUnitTest {
     @InjectMocks
     private KeyRotationService keyRotationService;
 
+    private static AppUser user(long id, String username) {
+        AppUser user = new AppUser();
+        user.setId(id);
+        user.setUsername(username);
+        return user;
+    }
+
     @Test
     void rotationQueuesANewKeyForASingleChannelMember() {
         ChannelMember member = new ChannelMember();
@@ -106,12 +113,5 @@ class KeyRotationServiceUnitTest {
         assertEquals(2, firstPayload.get());
         assertEquals(3, secondPayload.get());
         verify(channelKeyRepository).save(any(ChannelKey.class));
-    }
-
-    private static AppUser user(long id, String username) {
-        AppUser user = new AppUser();
-        user.setId(id);
-        user.setUsername(username);
-        return user;
     }
 }

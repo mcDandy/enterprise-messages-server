@@ -31,7 +31,9 @@ public class MessageServerService {
     private final ChannelRepository channelRepository;
     private final ChannelDeletionService channelDeletionService;
 
-    /** @return servers in which the named user has a membership */
+    /**
+     * @return servers in which the named user has a membership
+     */
     public List<ServerResponseDto> getServersForUser(String username) {
         AppUser user = appUserRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -49,7 +51,7 @@ public class MessageServerService {
     /**
      * Creates a server and grants its creator the administrator role.
      *
-     * @param request validated server properties
+     * @param request  validated server properties
      * @param username authenticated creator
      * @return representation of the new server
      */
@@ -90,7 +92,9 @@ public class MessageServerService {
         });
     }
 
-    /** @return whether the server is a direct-message server */
+    /**
+     * @return whether the server is a direct-message server
+     */
     public boolean isDirectServer(Long serverId) {
         MessageServer server = serverRepository.findById(serverId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Server not found."));
@@ -116,7 +120,9 @@ public class MessageServerService {
         return Optional.of(ServerResponseDto.fromEntity(serverRepository.save(server)));
     }
 
-    /** @return servers in which the authenticated user is a member */
+    /**
+     * @return servers in which the authenticated user is a member
+     */
     public List<ServerResponseDto> getMyServers(String username) {
         AppUser user = appUserRepository.findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("User not found"));
@@ -148,7 +154,9 @@ public class MessageServerService {
         return true;
     }
 
-    /** @return whether the named account currently has the administrator role in the server */
+    /**
+     * @return whether the named account currently has the administrator role in the server
+     */
     public boolean isUserAdmin(Long serverId, String username) {
         AppUser user = appUserRepository.findByUsername(username).orElse(null);
         if (user == null) return false;

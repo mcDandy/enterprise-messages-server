@@ -65,7 +65,7 @@ class MessageServerServiceUnitTest {
         verify(serverRepository).save(any());
         verify(serverMemberRepository).save(argThat(member ->
                 member.getRole() == MessageServerRole.ADMINISTRATOR &&
-                member.getUserId().equals(1L)
+                        member.getUserId().equals(1L)
         ));
     }
 

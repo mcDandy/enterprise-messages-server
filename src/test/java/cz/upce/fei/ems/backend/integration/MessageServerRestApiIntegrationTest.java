@@ -29,7 +29,7 @@ public class MessageServerRestApiIntegrationTest extends BaseRestApiIntegrationT
 
         HttpResponse<String> createResponse = post("/api/servers", token, createRequest);
         assertEquals(201, createResponse.statusCode());
-        
+
         JsonNode serverNode = objectMapper.readTree(createResponse.body());
         Long serverId = serverNode.get("id").asLong();
         assertEquals("Integration Test Server", serverNode.get("name").asText());

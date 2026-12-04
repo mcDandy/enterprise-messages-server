@@ -16,7 +16,9 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 
-/** Caps JSON and other request bodies, including chunked requests without Content-Length. */
+/**
+ * Caps JSON and other request bodies, including chunked requests without Content-Length.
+ */
 @Component
 public class RequestBodyLimitFilter extends OncePerRequestFilter {
     private final ApiErrorWriter errors;
@@ -31,7 +33,7 @@ public class RequestBodyLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
-                                   jakarta.servlet.FilterChain chain) throws ServletException, IOException {
+                                    jakarta.servlet.FilterChain chain) throws ServletException, IOException {
         if (request.getContentLengthLong() > maxBytes) {
             errors.write(request, response, HttpStatus.PAYLOAD_TOO_LARGE, "Request body is too large.");
             return;
@@ -58,7 +60,8 @@ public class RequestBodyLimitFilter extends OncePerRequestFilter {
         public BufferedReader getReader() throws IOException {
             String encoding = getCharacterEncoding();
             return new BufferedReader(new InputStreamReader(getInputStream(),
-                    encoding == null ? java.nio.charset.StandardCharsets.UTF_8 : java.nio.charset.Charset.forName(encoding)));
+                    encoding == null
+                            ? java.nio.charset.StandardCharsets.UTF_8 : java.nio.charset.Charset.forName(encoding)));
         }
     }
 
@@ -94,12 +97,25 @@ public class RequestBodyLimitFilter extends OncePerRequestFilter {
             return read;
         }
 
-        @Override public boolean isFinished() { return delegate.isFinished(); }
-        @Override public boolean isReady() { return delegate.isReady(); }
-        @Override public void setReadListener(ReadListener readListener) { delegate.setReadListener(readListener); }
+        @Override
+        public boolean isFinished() {
+            return delegate.isFinished();
+        }
+
+        @Override
+        public boolean isReady() {
+            return delegate.isReady();
+        }
+
+        @Override
+        public void setReadListener(ReadListener readListener) {
+            delegate.setReadListener(readListener);
+        }
     }
 
     public static final class RequestBodyTooLargeException extends IOException {
-        public RequestBodyTooLargeException() { super("Request body exceeds configured limit"); }
+        public RequestBodyTooLargeException() {
+            super("Request body exceeds configured limit");
+        }
     }
 }

@@ -49,9 +49,9 @@ public class ServerMembershipService {
      * Adds an existing account to a server after checking administrator authority.
      * A missing role defaults to {@link MessageServerRole#MEMBER}.
      *
-     * @throws SecurityException when the actor is not an administrator
+     * @throws SecurityException        when the actor is not an administrator
      * @throws IllegalArgumentException when the target account does not exist
-     * @throws IllegalStateException when the target is already a member
+     * @throws IllegalStateException    when the target is already a member
      */
     @Transactional
     public void addMemberToServer(Long serverId, Long targetUserId, MessageServerRole role, String adminUsername) {
@@ -106,7 +106,7 @@ public class ServerMembershipService {
     /**
      * Changes a member role after checking administrator authority.
      *
-     * @throws SecurityException when the actor is not an administrator
+     * @throws SecurityException        when the actor is not an administrator
      * @throws IllegalArgumentException when the target has no membership in the server
      */
     @Transactional
@@ -122,7 +122,9 @@ public class ServerMembershipService {
         serverMemberRepository.save(member);
     }
 
-    /** @return whether the named user has administrator membership in the given server */
+    /**
+     * @return whether the named user has administrator membership in the given server
+     */
     public boolean isUserAdmin(Long serverId, String username) {
         AppUser user = appUserRepository.findByUsername(username).orElse(null);
         if (user == null) {

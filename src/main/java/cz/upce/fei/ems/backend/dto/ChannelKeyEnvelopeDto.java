@@ -9,7 +9,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
-/** An encrypted channel-key envelope addressed to one channel member. */
+/**
+ * An encrypted channel-key envelope addressed to one channel member.
+ */
 @Getter
 @Setter
 @Schema(description = "Encrypted channel key for one recipient")

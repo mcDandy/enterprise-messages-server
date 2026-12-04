@@ -163,7 +163,7 @@ public class KeyRotationService {
      * Attempts to send the queue head after a user reconnects; the packet remains queued until ACK.
      *
      * @param username reconnecting account name
-     * @param session authenticated WebSocket session
+     * @param session  authenticated WebSocket session
      */
     @Transactional
     public void processPendingOnConnect(String username, WebSocketSession session) {

@@ -23,7 +23,7 @@ public class AuthRestApiIntegrationTest extends BaseRestApiIntegrationTest {
 
         HttpResponse<String> registerResponse = post("/api/auth/register", null, registerRequest);
         assertEquals(201, registerResponse.statusCode());
-        
+
         JsonNode registerNode = objectMapper.readTree(registerResponse.body());
         assertNotNull(registerNode.get("token").asText());
         assertEquals(username, registerNode.get("username").asText());
@@ -34,7 +34,7 @@ public class AuthRestApiIntegrationTest extends BaseRestApiIntegrationTest {
 
         HttpResponse<String> loginResponse = post("/api/auth/login", null, loginRequest);
         assertEquals(200, loginResponse.statusCode());
-        
+
         JsonNode loginNode = objectMapper.readTree(loginResponse.body());
         assertNotNull(loginNode.get("token").asText());
         assertEquals(username, loginNode.get("username").asText());

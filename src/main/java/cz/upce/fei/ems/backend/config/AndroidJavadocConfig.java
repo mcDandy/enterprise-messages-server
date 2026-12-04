@@ -7,7 +7,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.nio.file.Path;
 
-/** Serves the externally generated Android JavaDoc from its own directory. */
+/**
+ * Serves the externally generated Android JavaDoc from its own directory.
+ */
 @Configuration
 public class AndroidJavadocConfig implements WebMvcConfigurer {
 

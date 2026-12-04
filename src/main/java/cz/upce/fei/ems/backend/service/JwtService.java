@@ -65,7 +65,9 @@ public class JwtService {
         }
     }
 
-    /** @return whether the token has a valid signature and has not expired */
+    /**
+     * @return whether the token has a valid signature and has not expired
+     */
     public boolean validateToken(String token) {
         try {
             Jwts.parser()
@@ -78,7 +80,9 @@ public class JwtService {
         }
     }
 
-    /** @return whether the token is valid and its subject matches the loaded account */
+    /**
+     * @return whether the token is valid and its subject matches the loaded account
+     */
     public boolean isTokenValid(String token, UserDetails userDetails) {
         final String username = extractUsername(token);
         return username != null && username.equals(userDetails.getUsername()) && validateToken(token);
@@ -88,7 +92,9 @@ public class JwtService {
         return extractExpiration(token).before(new Date());
     }
 
-    /** @return expiration time from the signed token, expressed as epoch milliseconds */
+    /**
+     * @return expiration time from the signed token, expressed as epoch milliseconds
+     */
     public long getExpirationTimestamp(String token) {
         return extractExpiration(token).getTime();
     }

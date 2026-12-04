@@ -21,15 +21,31 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Integration tests must run only against the disposable nnpro_test database. */
+/**
+ * Integration tests must run only against the disposable nnpro_test database.
+ */
 @JdbcTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import(PostgresUserQueue.class)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 class PostgresUserQueueIntegrationTest {
-    @Autowired private PostgresUserQueue queue;
-    @Autowired private JdbcTemplate jdbc;
     private final List<Long> testUsers = new ArrayList<>();
+    @Autowired
+    private PostgresUserQueue queue;
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    private static byte[] frame(byte type, byte[] payload) {
+        ByteBuffer data = new PacketCodec().encode(new Packet(type, payload));
+        byte[] frame = new byte[data.remaining()];
+        data.get(frame);
+        return frame;
+    }
+
+    private static long uniquePositiveId() {
+        long id = UUID.randomUUID().getMostSignificantBits() & Long.MAX_VALUE;
+        return id == 0 ? 1 : id;
+    }
 
     @BeforeEach
     void requireIsolatedPgmqDatabase() {
@@ -155,17 +171,5 @@ class PostgresUserQueueIntegrationTest {
         queue.createForUser(id);
         testUsers.add(id);
         return id;
-    }
-
-    private static byte[] frame(byte type, byte[] payload) {
-        ByteBuffer data = new PacketCodec().encode(new Packet(type, payload));
-        byte[] frame = new byte[data.remaining()];
-        data.get(frame);
-        return frame;
-    }
-
-    private static long uniquePositiveId() {
-        long id = UUID.randomUUID().getMostSignificantBits() & Long.MAX_VALUE;
-        return id == 0 ? 1 : id;
     }
 }

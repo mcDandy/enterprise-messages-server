@@ -44,7 +44,7 @@ public class ChannelRestApiIntegrationTest extends BaseRestApiIntegrationTest {
 
         HttpResponse<String> createResponse = post("/api/servers/" + serverId + "/channels", token, channelReq);
         assertEquals(201, createResponse.statusCode());
-        
+
         JsonNode channelNode = objectMapper.readTree(createResponse.body());
         Long channelId = channelNode.get("id").asLong();
         assertEquals("General Channel", channelNode.get("name").asText());
@@ -58,7 +58,7 @@ public class ChannelRestApiIntegrationTest extends BaseRestApiIntegrationTest {
     @Test
     void shouldUpdateChannel() throws Exception {
         String token = loginAndGetToken("channel_update", "Password123!");
-        
+
         CreateServerRequestDto serverReq = new CreateServerRequestDto();
         serverReq.setName("Server for Update");
         serverReq.setType(MessageServerType.ORGANIZATION);
@@ -84,7 +84,7 @@ public class ChannelRestApiIntegrationTest extends BaseRestApiIntegrationTest {
     @Test
     void shouldDeleteChannelAndDependentMessages() throws Exception {
         String token = loginAndGetToken("channel_delete", "Password123!");
-        
+
         CreateServerRequestDto serverReq = new CreateServerRequestDto();
         serverReq.setName("Server for Delete");
         serverReq.setType(MessageServerType.ORGANIZATION);

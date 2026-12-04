@@ -16,6 +16,7 @@ import java.util.List;
 
 public interface MessageRepository extends JpaRepository<Message, Long> {
     List<Message> findTop50ByChannelIdOrderBySentAtDescIdDesc(Long channelId);
+
     Slice<Message> findByChannelId(Long channelId, Pageable pageable);
 
     @Modifying

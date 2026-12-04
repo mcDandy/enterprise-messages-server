@@ -6,7 +6,9 @@ import jakarta.validation.constraints.Positive;
 
 import java.lang.annotation.*;
 
-/** Requires an identifier to be a strictly positive integer. */
+/**
+ * Requires an identifier to be a strictly positive integer.
+ */
 @Documented
 @Positive(message = "ID must be positive")
 @Constraint(validatedBy = {})
@@ -15,6 +17,8 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface PositiveId {
     String message() default "ID must be positive";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

@@ -73,7 +73,7 @@ class GlobalExceptionHandlerTest {
         assertError(handler.handleUnreadableRequest(new HttpMessageNotReadableException("bad json", null), request),
                 400, "Request body is missing or malformed.");
         assertError(handler.handleUnreadableRequest(
-                new MissingServletRequestParameterException("page", "int"), request),
+                        new MissingServletRequestParameterException("page", "int"), request),
                 400, "Required parameter 'page' is missing.");
     }
 
@@ -179,10 +179,15 @@ class GlobalExceptionHandlerTest {
     static class Fixture {
         private String username;
 
-        void argument(String value) {}
+        void argument(String value) {
+        }
 
-        public String getUsername() { return username; }
+        public String getUsername() {
+            return username;
+        }
 
-        public void setUsername(String username) { this.username = username; }
+        public void setUsername(String username) {
+            this.username = username;
+        }
     }
 }

@@ -13,7 +13,7 @@ public class AdminRestApiIntegrationTest extends BaseRestApiIntegrationTest {
     void shouldBanAndUnbanUser() throws Exception {
         String adminToken = loginAndGetToken("global_admin", "Password123!");
         loginAndGetToken("target_user", "Password123!");
-        
+
         AppUser admin = userRepository.findByUsername("global_admin").orElseThrow();
         admin.setMainAdmin(true);
         userRepository.save(admin);
@@ -37,7 +37,7 @@ public class AdminRestApiIntegrationTest extends BaseRestApiIntegrationTest {
     void shouldDenyAccessForNonAdmin() throws Exception {
         String userToken = loginAndGetToken("regular_user", "Password123!");
         loginAndGetToken("target_user_2", "Password123!");
-        
+
         AppUser regularUser = userRepository.findByUsername("regular_user").orElseThrow();
         regularUser.setMainAdmin(false);
         userRepository.save(regularUser);

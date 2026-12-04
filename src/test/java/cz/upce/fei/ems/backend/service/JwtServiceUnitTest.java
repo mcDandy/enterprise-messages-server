@@ -12,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JwtServiceUnitTest {
 
-    private JwtService jwtService;
     private final String secret = "test-secret-key-that-is-long-enough-for-hmac-sha-256";
     private final long expiration = 3600000;
+    private JwtService jwtService;
 
     @BeforeEach
     void setUp() {

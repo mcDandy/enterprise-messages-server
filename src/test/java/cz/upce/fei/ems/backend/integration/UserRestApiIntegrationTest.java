@@ -44,7 +44,7 @@ public class UserRestApiIntegrationTest extends BaseRestApiIntegrationTest {
 
         HttpResponse<String> response = get("/api/users/me", token);
         assertEquals(200, response.statusCode());
-        
+
         JsonNode node = objectMapper.readTree(response.body());
         assertEquals("user_me", node.get("username").asText());
     }
@@ -77,7 +77,7 @@ public class UserRestApiIntegrationTest extends BaseRestApiIntegrationTest {
         Long userId = userRepository.findByUsername("user_keys").orElseThrow().getId();
         HttpResponse<String> keyResponse = get("/api/users/" + userId + "/key", token);
         assertEquals(200, keyResponse.statusCode());
-        
+
         JsonNode node = objectMapper.readTree(keyResponse.body());
         assertEquals("new-rotated-key", node.get("publicKey").asText());
     }

@@ -50,8 +50,10 @@ public class ChannelService {
                 .toList());
     }
 
-    /** @return the channel representation, or empty when no channel has the requested ID
-     *  @throws SecurityException when the requester is not a channel member */
+    /**
+     * @return the channel representation, or empty when no channel has the requested ID
+     * @throws SecurityException when the requester is not a channel member
+     */
     public Optional<ChannelResponseDto> getChannelById(Long channelId, String username) {
         return channelRepository.findById(channelId).map(channel -> {
             requireChannelMember(channelId, username);
@@ -62,11 +64,11 @@ public class ChannelService {
     /**
      * Creates a channel for a server administrator and adds the creator as its first member.
      *
-     * @param serverId parent server
-     * @param request validated channel properties
+     * @param serverId        parent server
+     * @param request         validated channel properties
      * @param creatorUsername authenticated creator
      * @return representation of the persisted channel
-     * @throws SecurityException when the user is not a server administrator
+     * @throws SecurityException     when the user is not a server administrator
      * @throws IllegalStateException when the server already has a channel with the requested name
      */
     @Transactional
@@ -104,7 +106,9 @@ public class ChannelService {
      * @throws SecurityException when the user is not a server administrator
      */
     @Transactional
-    public Optional<ChannelResponseDto> updateChannel(Long channelId, UpdateChannelRequestDto request, String adminUsername) {
+    public Optional<ChannelResponseDto> updateChannel(
+            Long channelId, UpdateChannelRequestDto request, String adminUsername
+    ) {
         Channel channel = channelRepository.findById(channelId).orElse(null);
         if (channel == null) {
             return Optional.empty();

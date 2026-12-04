@@ -26,9 +26,9 @@ public class ChannelMemberProgressService {
      * The database update is monotonic, so stale or duplicate acknowledgements do not move it backwards.
      *
      * @param messageId application message ID associated with the acknowledged queue item
-     * @param userId recipient account ID
+     * @param userId    recipient account ID
      * @return {@code true} if a membership progress row was advanced; {@code false} if the message,
-     *         membership, or a newer delivered position makes the update inapplicable
+     * membership, or a newer delivered position makes the update inapplicable
      */
     @Transactional
     public boolean markAsDelivered(Long messageId, Long userId) {
@@ -52,13 +52,14 @@ public class ChannelMemberProgressService {
      * Advances a member’s read position and schedules a progress packet after the transaction commits.
      *
      * @param messageId ID of the message the member has read
-     * @param userId authenticated reader account ID
+     * @param userId    authenticated reader account ID
      * @throws IllegalArgumentException when the message does not exist
-     * @throws SecurityException when the user is not a member of the message’s channel
+     * @throws SecurityException        when the user is not a member of the message’s channel
      */
     @Transactional
     public void markAsRead(Long messageId, Long userId) {
-        Message message = messageRepository.findById(messageId)
+        Message message = messageRepository
+                .findById(messageId)
                 .orElseThrow(() -> new IllegalArgumentException("Message not found: " + messageId));
         Long channelId = message.getChannelId();
         if (!channelMemberRepository.existsByChannelIdAndUserId(channelId, userId)) {
@@ -72,8 +73,11 @@ public class ChannelMemberProgressService {
     }
 
     private void publishProgress(Long channelId, Long userId) {
-        ChannelMember member = channelMemberRepository.findById(new ChannelMemberId(channelId, userId))
-                .orElseThrow(() -> new IllegalStateException("Channel membership disappeared while updating progress."));
+        ChannelMember member = channelMemberRepository
+                .findById(new ChannelMemberId(channelId, userId))
+                .orElseThrow(
+                        () -> new IllegalStateException("Channel membership disappeared while updating progress.")
+                );
         channelMemberInfoService.publishToChannelMembers(member);
     }
 }

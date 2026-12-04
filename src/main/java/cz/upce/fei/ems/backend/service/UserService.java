@@ -25,7 +25,9 @@ public class UserService {
     private final AppUserRepository appUserRepository;
     private final UserKeyRepository userKeyRepository;
 
-    /** Updates the profile display name for an existing account. */
+    /**
+     * Updates the profile display name for an existing account.
+     */
     @Transactional
     public void updateDisplayName(String username, String displayName) {
         AppUser user = appUserRepository.findByUsername(username)
@@ -55,29 +57,39 @@ public class UserService {
         userKeyRepository.save(key);
     }
 
-    /** @return the user’s active public key, or empty when none is currently registered */
+    /**
+     * @return the user’s active public key, or empty when none is currently registered
+     */
     public Optional<UserKey> getActivePublicKeyForUser(Long userId) {
         return userKeyRepository.findByUserIdAndRevokedAtIsNull(userId);
     }
 
-    /** Maps a present user to its public API representation. */
+    /**
+     * Maps a present user to its public API representation.
+     */
     public Optional<UserResponseDto> getUserResponse(AppUser user) {
         return Optional.ofNullable(user).map(UserResponseDto::fromEntity);
     }
 
-    /** Returns public profile representations for all registered users. */
+    /**
+     * Returns public profile representations for all registered users.
+     */
     @Transactional(readOnly = true)
     public List<UserResponseDto> getAllUserResponses() {
         return appUserRepository.findAll().stream().map(UserResponseDto::fromEntity).toList();
     }
 
-    /** Returns a public profile representation for the user with the given ID. */
+    /**
+     * Returns a public profile representation for the user with the given ID.
+     */
     @Transactional(readOnly = true)
     public Optional<UserResponseDto> getUserResponse(Long userId) {
         return appUserRepository.findById(userId).map(UserResponseDto::fromEntity);
     }
 
-    /** Maps the active public key to its API representation when one exists. */
+    /**
+     * Maps the active public key to its API representation when one exists.
+     */
     public Optional<UserKeyResponseDto> getActivePublicKeyResponse(Long userId) {
         return getActivePublicKeyForUser(userId).map(UserKeyResponseDto::fromEntity);
     }

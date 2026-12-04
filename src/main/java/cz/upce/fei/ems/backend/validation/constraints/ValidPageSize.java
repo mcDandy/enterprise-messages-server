@@ -7,7 +7,9 @@ import jakarta.validation.constraints.Min;
 
 import java.lang.annotation.*;
 
-/** Restricts a page size to the inclusive range from 1 through 100. */
+/**
+ * Restricts a page size to the inclusive range from 1 through 100.
+ */
 @Documented
 @Min(value = 1, message = "Page size must be at least 1")
 @Max(value = 100, message = "Page size must not exceed 100")
@@ -16,6 +18,8 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ValidPageSize {
     String message() default "Page size must be between 1 and 100";
+
     Class<?>[] groups() default {};
+
     Class<? extends Payload>[] payload() default {};
 }

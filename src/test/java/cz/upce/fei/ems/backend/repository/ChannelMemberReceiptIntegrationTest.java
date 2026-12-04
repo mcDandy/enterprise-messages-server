@@ -16,8 +16,10 @@ import static org.junit.jupiter.api.Assertions.*;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 class ChannelMemberReceiptIntegrationTest {
 
-    @Autowired private JdbcTemplate jdbc;
-    @Autowired private ChannelMemberRepository members;
+    @Autowired
+    private JdbcTemplate jdbc;
+    @Autowired
+    private ChannelMemberRepository members;
 
     private Long userId;
     private Long channelId;

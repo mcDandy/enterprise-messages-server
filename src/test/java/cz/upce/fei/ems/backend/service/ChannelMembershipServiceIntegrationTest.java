@@ -1,4 +1,3 @@
-
 package cz.upce.fei.ems.backend.service;
 
 import org.junit.jupiter.api.Test;
@@ -50,10 +49,10 @@ class ChannelMembershipServiceIntegrationTest {
 
         Long keyId = insertId(
                 """
-                INSERT INTO message_channel_key
-                    (channel_id, version)
-                VALUES (?, ?) RETURNING id
-                """,
+                        INSERT INTO message_channel_key
+                            (channel_id, version)
+                        VALUES (?, ?) RETURNING id
+                        """,
                 channelId, UUID.randomUUID());
 
         jdbc.update(
@@ -88,9 +87,9 @@ class ChannelMembershipServiceIntegrationTest {
         // Only one membership row for this user and channel.
         Long count = jdbc.queryForObject(
                 """
-                SELECT COUNT(*) FROM message_channel_member
-                WHERE channel_id = ? AND user_id = ?
-                """,
+                        SELECT COUNT(*) FROM message_channel_member
+                        WHERE channel_id = ? AND user_id = ?
+                        """,
                 Long.class, channelId, readerId);
 
         assertEquals(1L, count);
@@ -109,10 +108,10 @@ class ChannelMembershipServiceIntegrationTest {
     private Long insertMessage(Long channelId, Long senderId, Long keyId) {
         return insertId(
                 """
-                INSERT INTO message
-                    (channel_id, sender_id, ciphertext, channel_key_id)
-                VALUES (?, ?, ?, ?) RETURNING id
-                """,
+                        INSERT INTO message
+                            (channel_id, sender_id, ciphertext, channel_key_id)
+                        VALUES (?, ?, ?, ?) RETURNING id
+                        """,
                 channelId, senderId, new byte[]{42}, keyId);
     }
 

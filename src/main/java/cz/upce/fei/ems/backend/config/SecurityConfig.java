@@ -46,8 +46,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
-    public SecurityFilterChain swaggerSecurityFilterChain(HttpSecurity http, ApiErrorWriter errorWriter)
-            throws Exception {
+    public SecurityFilterChain swaggerSecurityFilterChain(HttpSecurity http, ApiErrorWriter errorWriter) {
         if (swaggerPassword.isBlank()) {
             throw new IllegalStateException("SWAGGER_PASSWORD must not be blank");
         }
@@ -84,7 +83,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(2)
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, ApiErrorWriter errorWriter) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, ApiErrorWriter errorWriter) {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))

@@ -11,7 +11,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** JSON fallback for errors raised by the servlet container outside Spring MVC handling. */
+/**
+ * JSON fallback for errors raised by the servlet container outside Spring MVC handling.
+ */
 @RestController
 @Hidden
 public class JsonErrorController implements ErrorController {

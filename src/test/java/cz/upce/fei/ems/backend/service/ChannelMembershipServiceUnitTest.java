@@ -45,6 +45,13 @@ class ChannelMembershipServiceUnitTest {
 
     private Channel channel;
 
+    private static ChannelKeyEnvelopeDto envelope(Long userId, String ciphertext) {
+        ChannelKeyEnvelopeDto envelope = new ChannelKeyEnvelopeDto();
+        envelope.setUserId(userId);
+        envelope.setCiphertext(ciphertext);
+        return envelope;
+    }
+
     @BeforeEach
     void setUp() {
         channel = new Channel();
@@ -231,12 +238,5 @@ class ChannelMembershipServiceUnitTest {
         channelMembershipService.markAsRead(10L, 2L);
 
         verify(channelMemberProgressService).markAsRead(10L, 2L);
-    }
-
-    private static ChannelKeyEnvelopeDto envelope(Long userId, String ciphertext) {
-        ChannelKeyEnvelopeDto envelope = new ChannelKeyEnvelopeDto();
-        envelope.setUserId(userId);
-        envelope.setCiphertext(ciphertext);
-        return envelope;
     }
 }

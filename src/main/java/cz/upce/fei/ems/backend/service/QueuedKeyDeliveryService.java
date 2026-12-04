@@ -30,13 +30,14 @@ public class QueuedKeyDeliveryService {
     private final PacketCodec packetCodec;
     private final PacketDispatcher dispatcher;
     private final ChannelMemberProgressService channelMemberProgressService;
+
     /**
      * Sends the current queue head without deleting it; a later client acknowledgement removes it.
      * A failed send leaves the packet available for retry.
      *
      * @param recipientUserId queue owner
-     * @param username recipient name used for diagnostics
-     * @param session active recipient WebSocket session
+     * @param username        recipient name used for diagnostics
+     * @param session         active recipient WebSocket session
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void sendNextQueuedPacket(long recipientUserId, String username, WebSocketSession session) {
@@ -53,7 +54,8 @@ public class QueuedKeyDeliveryService {
             Packet packet = packetCodec.decode(ByteBuffer.wrap(pending.frame()));
             dispatcher.sendTo(session, packet);
             log.debug(
-                    "Packet sent from user queue: userId={}, username={}, quemessageId={}, frameLength={} bytes, frame(hex)={}",
+                    "Packet sent from user queue: userId={}, " +
+                            "username={}, quemessageId={}, frameLength={} bytes, frame(hex)={}",
                     recipientUserId, username, pending.messageId(), pending.frame().length,
                     HexFormat.of().formatHex(pending.frame())
             );
@@ -68,8 +70,8 @@ public class QueuedKeyDeliveryService {
      * sends the next queue head after the acknowledgement transaction commits.
      *
      * @param recipientUserId queue owner and message recipient
-     * @param username recipient name used for diagnostics
-     * @param session active recipient session for the next packet
+     * @param username        recipient name used for diagnostics
+     * @param session         active recipient session for the next packet
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void acknowledgeAndSendNext(long recipientUserId, String username, WebSocketSession session) {
@@ -83,7 +85,10 @@ public class QueuedKeyDeliveryService {
         Packet packet = packetCodec.decode(ByteBuffer.wrap(acknowledged.frame()));
         if (PacketType.fromCode(packet.getType()) == PacketType.CHAT_MESSAGE_ENC) {
             if (acknowledged.applicationMessageId() == null) {
-                log.debug("Acknowledged legacy chat packet {} without an application message ID", acknowledged.messageId());
+                log.debug(
+                        "Acknowledged legacy chat packet {} without an application message ID",
+                        acknowledged.messageId()
+                );
             } else {
                 boolean updated = channelMemberProgressService.markAsDelivered(
                         acknowledged.applicationMessageId(), recipientUserId);
