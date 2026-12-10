@@ -46,10 +46,17 @@ public class ConfigureAndroidApk {
     }
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 2) throw new IllegalArgumentException("Expected resource bundle and client checkout paths");
+        if (args.length != 3) throw new IllegalArgumentException("Expected resource bundle, client checkout and deployment profile");
+        String profile = args[2];
+        if (!profile.equals("development") && !profile.equals("production")) {
+            throw new IllegalArgumentException("Invalid EMS_PROFILE");
+        }
         Path bundle = Path.of(args[0]);
         Path client = Path.of(args[1]);
         var source = parseXml(Files.readAllBytes(bundle.resolve("values/server_config.xml")));
+        if (!profile.equals(resource(source, "string", "deployment_profile"))) {
+            throw new IllegalArgumentException("Exported configuration profile does not match EMS_PROFILE");
+        }
         String host = resource(source, "string", "server_host");
         String portText = resource(source, "integer", "server_port");
         if (!host.matches("[A-Za-z0-9.-]+")) throw new IllegalArgumentException("Invalid exported server host");
@@ -58,14 +65,39 @@ public class ConfigureAndroidApk {
         if (port < 1 || port > 65535) throw new IllegalArgumentException("Invalid exported server port");
 
         Path certificate = bundle.resolve("raw/devserver.crt");
-        byte[] pem = Files.readAllBytes(certificate);
-        String pemText = new String(pem, StandardCharsets.US_ASCII);
-        if (!pemText.strip().matches("-----BEGIN CERTIFICATE-----\\s+[A-Za-z0-9+/=\\s]+-----END CERTIFICATE-----")
-                || CertificateFactory.getInstance("X.509").generateCertificates(new ByteArrayInputStream(pem)).size() != 1) {
-            throw new IllegalArgumentException("Expected a single public PEM certificate");
+        Path resources = client.resolve("app/src/main/res");
+        Path debugResources = client.resolve("app/src/debug/res");
+        Path baseSecurity = resources.resolve("xml/network_security_config.xml");
+        var security = parseXml(Files.readAllBytes(baseSecurity));
+        var anchors = security.getElementsByTagName("certificates");
+        var configs = security.getElementsByTagName("base-config");
+        if (anchors.getLength() != 1 || !"system".equals(((Element) anchors.item(0)).getAttribute("src"))
+                || configs.getLength() != 1 || !"false".equals(((Element) configs.item(0)).getAttribute("cleartextTrafficPermitted"))
+                || security.getElementsByTagName("debug-overrides").getLength() != 0
+                || security.getElementsByTagName("domain-config").getLength() != 0) {
+            throw new IllegalArgumentException("Client revision does not provide the system-only base TLS configuration");
+        }
+        if (Files.exists(resources.resolve("raw/devserver.crt"))) {
+            throw new IllegalArgumentException("Development certificate must not be stored in main resources");
+        }
+        Path debugCert = debugResources.resolve("raw/devserver.crt");
+        Path debugSecurity = debugResources.resolve("xml/network_security_config.xml");
+        if (profile.equals("development")) {
+            byte[] pem = Files.readAllBytes(certificate);
+            String pemText = new String(pem, StandardCharsets.US_ASCII);
+            if (!pemText.strip().matches("-----BEGIN CERTIFICATE-----\\s+[A-Za-z0-9+/=\\s]+-----END CERTIFICATE-----")
+                    || CertificateFactory.getInstance("X.509").generateCertificates(new ByteArrayInputStream(pem)).size() != 1) {
+                throw new IllegalArgumentException("Expected a single public PEM certificate");
+            }
+            Files.createDirectories(debugCert.getParent());
+            Files.createDirectories(debugSecurity.getParent());
+            Files.copy(certificate, debugCert, StandardCopyOption.REPLACE_EXISTING);
+            Files.copy(client.resolve("scripts/development-network-security-config.xml"), debugSecurity,
+                    StandardCopyOption.REPLACE_EXISTING);
+        } else if (Files.exists(certificate) || Files.exists(debugCert) || Files.exists(debugSecurity)) {
+            throw new IllegalArgumentException("Unexpected development TLS resources in production build");
         }
 
-        Path resources = client.resolve("app/src/main/res");
         Path strings = resources.resolve("values/strings.xml");
         String content = Files.readString(strings);
         var original = parseXml(content.getBytes(StandardCharsets.UTF_8));
@@ -74,10 +106,7 @@ public class ConfigureAndroidApk {
         content = replaceResource(content, "string", "server_ip", host);
         content = replaceResource(content, "integer", "server_port", Integer.toString(port));
         parseXml(content.getBytes(StandardCharsets.UTF_8));
-        Path raw = resources.resolve("raw");
-        Files.createDirectories(raw);
         Files.writeString(strings, content);
-        Files.copy(certificate, raw.resolve("devserver.crt"), StandardCopyOption.REPLACE_EXISTING);
         System.out.printf("Configured Android client for https://%s:%d%n", host, port);
         if (host.equals("localhost") || host.equals("127.0.0.1")) {
             System.err.println("Warning: this address refers to the Android device itself.");

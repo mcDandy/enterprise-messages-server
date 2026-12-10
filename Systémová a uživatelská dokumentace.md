@@ -644,9 +644,14 @@ Otevřete `.env` v textovém editoru a vyplňte následující položky. Pro ka�
 | `SWAGGER_PASSWORD`      | Heslo pro přístup k webové dokumentaci.                                             |
 | `TLS_KEYSTORE_PASSWORD` | Heslo úložiště TLS klíče (nejméně 6 znaků).                                         |
 
-Dále nastavte síťovou adresu serveru. Například pro server s adresou `192.168.1.100`:
+Zvolte režim nasazení pomocí `EMS_PROFILE`. Výchozí režim `production` vyžaduje spravovaný TLS certifikát,
+kterému důvěřuje systém Android (viz kapitola 7). Vývojový režim `development` je určen pouze pro vývoj, testování
+a demonstraci; podporuje automaticky generované self-signed certifikáty.
+
+Dále nastavte síťovou adresu serveru. Příklad lokálního vývojového serveru s adresou `192.168.1.100`:
 
 ```dotenv
+EMS_PROFILE=development
 TLS_HOST=192.168.1.100
 HTTPS_PORT=8443
 ```
@@ -669,8 +674,8 @@ Spusťte služby příkazem:
 docker compose up -d --build
 ```
 
-Docker Compose připraví databázi, TLS certifikát a konfiguraci klienta, spustí backend a sestaví Android aplikaci včetně
-dokumentace. První sestavení může trvat déle kvůli stahování závislostí.
+Docker Compose připraví databázi, ověří TLS certifikát (automaticky jej vytváří pouze ve vývojovém režimu),
+připraví konfiguraci klienta, spustí backend a sestaví Android aplikaci včetně dokumentace. První sestavení může trvat déle kvůli stahování závislostí.
 
 Stav služeb ověříte příkazem:
 
@@ -705,16 +710,22 @@ docker compose logs -f apk-build
 
 Sledování ukončíte pomocí `Ctrl+C`, aniž byste zastavili sestavení.
 
-Po úspěšném dokončení služby `apk-build` najdete ve výchozí složce `dist` (nebo v adresáři nastaveném pomocí
-`APK_OUTPUT_DIR`) soubor `enterprise-messages.apk`. Předejte jej uživatelům, kteří se mají k serveru připojovat. Balíček
-již obsahuje adresu, port a veřejný TLS certifikát serveru. U takto sestavené ladicí verze není na telefonu nutné
-nastavovat adresu serveru ani ručně instalovat certifikát do systému.
+Po úspěšném dokončení služby `apk-build` najdete výstup ve složce `dist` (nebo v adresáři nastaveném pomocí
+`APK_OUTPUT_DIR`):
+
+| Režim | Soubor | Ověřování TLS |
+|-------|--------|---------------|
+| `development` | `enterprise-messages.apk` | Systémové CA a vložený veřejný certifikát serveru. |
+| `production` | `enterprise-messages-release-unsigned.apk` | Pouze systémové CA, bez vloženého certifikátu serveru. |
+
+Vývojový APK je podepsaný ladicím klíčem a je určen pouze k demonstraci, vývoji a testování. Produkční APK je release
+verze, kterou před instalací podepište samostatně spravovaným klíčem aplikace na důvěryhodném počítači. Soukromý TLS
+klíč serveru nepoužívejte k podpisu APK. Postup s nástroji `zipalign` a `apksigner` je v README serveru v kapitole
+Android APK distribution. Při aktualizacích používejte stejný podpisový klíč aplikace. Distribuujte pouze ověřený,
+podepsaný produkční balíček důvěryhodným kanálem. Pro jednotlivé režimy používejte oddělené výstupní adresáře.
 
 Uživatel může při instalaci potřebovat povolit instalaci aplikací z daného zdroje. Telefon musí mít síťový přístup k
 serveru. Podrobnosti o používání aplikace jsou uvedeny v uživatelské příručce klienta.
-
-Automaticky sestavený balíček je ladicí (`debug`) verze určená pro demonstraci, vývoj a testování. Pro produkční
-distribuci použijte řádně podepsanou release verzi a certifikát, kterému tato verze důvěřuje.
 
 ##### Opětovné sestavení APK
 
@@ -726,7 +737,7 @@ docker compose run --rm client-config
 docker compose run --rm --build --no-deps apk-build
 ```
 
-Druhý příkaz spusťte pouze po úspěšném dokončení prvního. Při změně síťového nastavení nebo certifikátu postupujte podle
+Druhý příkaz spusťte pouze po úspěšném dokončení prvního. Při změně režimu, síťového nastavení nebo certifikátu postupujte podle
 kapitoly 7.
 
 #### 5. Přístup k dokumentaci
@@ -765,12 +776,14 @@ Příkaz `restart` nenačítá změny konfigurace z `.env`. Při změně adresy,
 
 #### 7. Změna adresy serveru a obnova certifikátu
 
-Při prvním spuštění server automaticky vytvoří certifikát podepsaný vlastním klíčem (self-signed) s platností 90 dní.
+V režimu `development` server při prvním spuštění automaticky vytvoří certifikát podepsaný vlastním klíčem
+(self-signed) s platností 90 dní. V produkčním režimu se certifikát nikdy automaticky nevytváří ani nenahrazuje.
 Při dalším spuštění služby `cert-init` ověří jeho platnost a shodu s nastavenou adresou. Neplatný nebo nevyhovující
 certifikát vytvořený aplikací standardně nahradí. Certifikát se neobnovuje průběžně za běhu serveru.
 
 Chcete-li změnit adresu či port, upravte `TLS_HOST` nebo `HTTPS_PORT` v `.env`. Při obnově certifikátu se stejnou
-adresou tyto položky měnit nemusíte. Poté spusťte:
+adresou tyto položky měnit nemusíte. Při změně režimu nastavte `EMS_PROFILE` a připravte odpovídající TLS adresář.
+V produkci před obnovou nahraďte spravované úložiště certifikátem s platným řetězcem. Poté spusťte:
 
 ```sh
 docker compose down
@@ -784,13 +797,14 @@ výpadek komunikace.
 
 ##### Použití vlastního certifikátu
 
-Pro nasazení s vlastním důvěryhodným certifikátem uložte PKCS#12 úložiště pod názvem `keystore.p12` do složky `certs` (
-nebo do adresáře určeného položkou `TLS_CERTS_DIR`). Úložiště musí obsahovat klíč a odpovídající certifikát s aliasem
-`ems-backend` a heslem `TLS_KEYSTORE_PASSWORD`.
+V režimu `production` uložte PKCS#12 úložiště pod názvem `keystore.p12` do složky `certs` (nebo do adresáře určeného
+položkou `TLS_CERTS_DIR`). Úložiště musí obsahovat klíč, certifikát vystavený certifikační autoritou a potřebné mezilehlé
+certifikáty s aliasem `ems-backend` a heslem `TLS_KEYSTORE_PASSWORD`.
 
-Nastavte `TLS_AUTO_REGENERATE_DEV_CERT=false`, aby se automaticky nenahrazovaly existující certifikáty. Ověřte platnost
-certifikátu, shodu s adresou a důvěryhodnost certifikačního řetězce. Po výměně certifikátu použijte výše uvedený postup
-zastavení a opětovného spuštění.
+Produkční režim odmítne chybějící či self-issued serverový certifikát a kontroluje jeho časovou platnost a SAN. Tato
+kontrola sama o sobě neověřuje důvěru systému Android v celý certifikační řetězec. Správce musí ověřit, že certifikátu
+klient důvěřuje, a připojení otestovat. Produkční režim nikdy nenahrazuje certifikát bez ohledu na hodnotu
+`TLS_AUTO_REGENERATE_DEV_CERT`. Po výměně certifikátu použijte výše uvedený postup zastavení a opětovného spuštění.
 
 Soukromý klíč ani úložiště `keystore.p12` neposkytujte uživatelům aplikace.
 
@@ -869,12 +883,13 @@ serveru, případně port (viz kapitola 2). Ostatní nastavení měňte pouze v 
 
 | Položka                        | Výchozí hodnota | Význam                                                                                                     |
 |--------------------------------|-----------------|------------------------------------------------------------------------------------------------------------|
+| `EMS_PROFILE`                  | `production`    | `development` pro lokální self-signed TLS a debug APK; `production` pro spravovaný TLS a release APK. |
 | `TLS_HOST`                     | `localhost`     | IP adresa nebo DNS název, který používají klienti. Pro fyzické telefony nastavte dostupnou adresu serveru. |
 | `HTTPS_PORT`                   | `8443`          | HTTPS port publikovaný na hostiteli a používaný klienty.                                                   |
 | `HTTPS_BIND_IP`                | `0.0.0.0`       | Adresa hostitelského rozhraní pro příjem spojení; výchozí hodnota povoluje všechna IPv4 rozhraní.          |
 | `SERVER_PORT`                  | `8443`          | Interní port backendu v kontejneru.                                                                        |
 | `TLS_CERTS_DIR`                | `./certs`       | Adresář úložiště soukromého klíče a veřejného certifikátu.                                                 |
-| `TLS_AUTO_REGENERATE_DEV_CERT` | `true`          | Automatická náhrada neplatného nebo adresně nevyhovujícího certifikátu vytvořeného aplikací.               |
+| `TLS_AUTO_REGENERATE_DEV_CERT` | `true`          | Pouze ve vývojovém režimu: automatická náhrada neplatného nebo adresně nevyhovujícího certifikátu vytvořeného aplikací.               |
 
 Při změně veřejného portu použijte `HTTPS_PORT`, nikoliv `SERVER_PORT`. Například při `HTTPS_PORT=8447` a
 `SERVER_PORT=8443` Docker přesměruje požadavky z portu 8447 na port 8443 uvnitř kontejneru. Adresu `0.0.0.0`
@@ -997,7 +1012,7 @@ Následující postupy nepoužívejte na produkční databázi.
 Pro automatickou kompilaci změněných zdrojových souborů a restart Spring Boot aplikace je připravena konfigurace
 `compose.dev.yaml`. Vyžaduje Docker Compose s podporou Watch (2.22 nebo novější).
 
-V samostatné vývojové kopii projektu nastavte `.env` podle části I. Pokud současně provozujete jiný server, nastavte
+V samostatné vývojové kopii projektu nastavte `.env` podle části I a zvolte `EMS_PROFILE=development`. Pokud současně provozujete jiný server, nastavte
 odlišné názvy projektu a kontejnerů, HTTPS port, adresář certifikátů a výstupů APK podle kapitoly 9. Vývojový režim bez
 izolace používá stejnou databázi jako běžné nasazení ve stejné kopii projektu.
 
@@ -1170,7 +1185,7 @@ Výsledek otevřete přímo ze souboru `build/docs/javadoc/index.html`. Android 
 
 Při běžném nasazení nejsou následující kroky nutné. Slouží pro vývojáře, kteří sestavují klienta samostatně.
 
-Nastavte `TLS_HOST` a `HTTPS_PORT` podle cílového serveru. Služba `client-config` exportuje veřejnou konfiguraci z
+Nastavte `EMS_PROFILE`, `TLS_HOST` a `HTTPS_PORT` podle cílového serveru. Služba `client-config` exportuje veřejnou konfiguraci z
 aktuálního certifikátu:
 
 ```sh
@@ -1190,10 +1205,11 @@ Výchozí export obsahuje:
 
 | Soubor                                               | Obsah                                       |
 |------------------------------------------------------|---------------------------------------------|
-| `client-config/android/res/values/server_config.xml` | Adresa serveru, port a URL pro HTTPS a WSS. |
-| `client-config/android/res/raw/devserver.crt`        | Veřejný certifikát serveru ve formátu PEM.  |
+| `client-config/android/res/values/server_config.xml` | Režim, adresa serveru, port a URL pro HTTPS a WSS. |
+| `client-config/android/res/raw/devserver.crt`        | Veřejný certifikát serveru ve formátu PEM (pouze `development`).  |
 
-Při ručním sestavení klienta použijte tyto prostředky bez duplicitních definic. Nikdy do klientského repozitáře
+Při ručním sestavení klienta použijte tyto prostředky bez duplicitních definic. Vývojový certifikát patří pouze do
+`app/src/debug/res/raw/`, nikoliv do `src/main`. Produkční sestavení neobsahuje vývojový certifikát. Nikdy do klientského repozitáře
 nevkládejte soukromý klíč ani `keystore.p12`. Služba `apk-build` používá vlastní dočasnou kopii klientského repozitáře,
 takže neupravuje lokální zdrojový kód vývojáře.
 

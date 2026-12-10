@@ -1,11 +1,12 @@
 # Export a server's public Android connection configuration
 
-Set `TLS_HOST` and `HTTPS_PORT` in `.env` to the address and HTTPS port that
-Android devices use to reach the server. For example, `TLS_HOST=192.168.1.100`
-and `HTTPS_PORT=8443` produce `https://192.168.1.100:8443`.
+Set `EMS_PROFILE`, `TLS_HOST` and `HTTPS_PORT` in `.env` according to the
+installation. For example, `EMS_PROFILE=development`, `TLS_HOST=192.168.1.100`
+and `HTTPS_PORT=8443` configure a local test server.
 
-For normal installation, Compose exports the resources and builds the Android
-APK automatically. The manual export below is useful for client development.
+The default `production` profile requires a managed TLS keystore and exports
+only the address and port, not the TLS certificate. Development also exports
+its public certificate. Compose automatically builds the corresponding APK.
 
 ## Automatic export with Docker Compose
 
@@ -13,32 +14,28 @@ APK automatically. The manual export below is useful for client development.
 docker compose up -d --build
 ```
 
-The `client-config` service runs after `cert-init` and exports the public
-connection resources into `client-config/android/res/` in the repository root.
-No host JDK or Gradle installation is needed for this Docker workflow.
-Before export, `cert-init` checks the existing keystore and automatically
-replaces invalid or host-incompatible EMS self-signed certificates unless
-`TLS_AUTO_REGENERATE_DEV_CERT=false`. The export independently validates the
-public certificate's validity and SAN against `TLS_HOST`.
-For address or certificate changes, stop and restart the entire installation
-using the TLS procedure in the
-[root README](../README.md#tls-certificate-management).
+The `client-config` service runs after `cert-init` and exports the resources
+into `client-config/android/res/` in the repository root. No host JDK or Gradle
+installation is needed. The export validates the current public certificate's
+validity and SAN against `TLS_HOST`. In production, it rejects a self-issued
+leaf and removes any previous development certificate from the export directory.
 
-To export the resources again using the current installation's certificate,
-without starting the backend:
+To export again without starting the backend:
 
 ```sh
 docker compose run --rm client-config
 ```
 
-Use the same Compose project and environment file as the installation. Multiple
-installations in the same checkout share the output directory. Prefer separate
-checkouts, or serialize exports and APK builds and keep their resources separately.
+Use the same Compose project and environment file as the installation. For
+profile, address or certificate changes, follow the full stop/start procedure
+in the [root README](../README.md#tls-certificate-management). Multiple
+installations in the same checkout share the export directory. Prefer separate
+checkouts, or serialize exports and builds.
 
 ## Manual export with Gradle
 
 After `cert-init` has created `TLS_CERTS_DIR/certificate.pem`, run from the
-repository root (Gradle wrapper and JDK 21, no Python or OpenSSL):
+repository root (Gradle wrapper and JDK 21):
 
 ```powershell
 .\gradlew.bat exportClientConfig
@@ -52,21 +49,12 @@ On Linux/macOS use `./gradlew exportClientConfig`. For a named installation:
 
 ## Output
 
-Both methods create two Android resource files (relative to the output directory):
+- `android/res/values/server_config.xml` – deployment profile, server host,
+  port, HTTPS URL and WSS URL.
+- `android/res/raw/devserver.crt` – public PEM certificate, **development only**.
 
-- `android/res/values/server_config.xml` – server host, port,
-  HTTPS URL and WSS URL.
-- `android/res/raw/devserver.crt` – the public PEM certificate,
-  never a PKCS#12 keystore or a private key.
-
-These files are intended for the Android client build. The client must consume
-the generated server configuration and public certificate without conflicting
-resource definitions.
-
-The Compose `apk-build` service imports the public certificate and host/port
-into a temporary client checkout before compiling its debug APK and generating
-Android JavaDoc. It does not modify a developer's local Android checkout. See the
-[root README](../README.md#android-apk-distribution) for build, regeneration and
-documentation access. The default APK output is `dist/enterprise-messages.apk`;
-it already trusts the embedded public certificate in the debug build. Never
-copy the private keystore into the client repository.
+The `apk-build` service imports the address and port into a temporary client
+checkout and copies development certificates into `app/src/debug/res/raw/`,
+not `src/main`. The production release uses the system trust store only and is
+exported unsigned for separate signing. See the [root README](../README.md#android-apk-distribution).
+Never copy the private TLS keystore or private signing key into client resources.

@@ -8,6 +8,15 @@ keystore="$cert_dir/keystore.p12"
 public_cert="$cert_dir/certificate.pem"
 pass="${TLS_KEYSTORE_PASSWORD:?TLS_KEYSTORE_PASSWORD is required}"
 host="${TLS_HOST:-localhost}"
+export EMS_PROFILE="${EMS_PROFILE:-production}"
+case "$EMS_PROFILE" in
+  production|development) ;;
+  *) echo "ERROR: EMS_PROFILE must be production or development." >&2; exit 1 ;;
+esac
+if [ "$EMS_PROFILE" = production ] && [ ! -f "$keystore" ]; then
+  echo "ERROR: Production requires a managed TLS keystore at $keystore." >&2
+  exit 1
+fi
 
 if [ "${#pass}" -lt 6 ]; then
   echo "ERROR: TLS_KEYSTORE_PASSWORD must contain at least 6 characters." >&2
