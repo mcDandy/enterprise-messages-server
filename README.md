@@ -22,10 +22,16 @@ Spring Boot (Java 21), PostgreSQL 17 + PGMQ, Docker Compose, HTTPS/WSS.
    Android devices. Leave the other network settings at their defaults unless
    a different HTTPS port or interface is required.
 
-Example `.env` network settings for a server on a local network:
+5. Choose `EMS_PROFILE`. The default `production` requires an externally
+   managed TLS keystore with a certificate trusted by Android system CAs
+   (see [Managed certificates](#managed-certificates)). For local development
+   and demonstrations, explicitly set `EMS_PROFILE=development`.
+
+Example `.env` settings for a local development server:
 
 ```dotenv
-TLS_HOST=193.168.1.100
+EMS_PROFILE=development
+TLS_HOST=192.168.1.100
 HTTPS_PORT=8443
 HTTPS_BIND_IP=0.0.0.0
 SERVER_PORT=8443
@@ -42,7 +48,7 @@ docker compose up -d --build
 docker compose logs -f apk-build
 ```
 
-Compose starts PostgreSQL, checks and provisions the TLS certificate, exports
+Compose starts PostgreSQL, validates TLS (provisioning a certificate only in development), exports
 public Android connection resources, starts the backend and builds the Android
 APK and JavaDoc. The APK build runs independently of the backend and may take
 longer. Wait for `apk-build` to finish successfully before distributing its files.
@@ -55,16 +61,22 @@ certificate; verify its identity before trusting it.
 
 ## Android APK distribution
 
-The `apk-build` service fetches the Android client, embeds the server address,
-HTTPS port and public certificate exported by `client-config`, and builds a
-debug APK and Android JavaDoc. No host Android SDK or Android Studio is needed.
+The `apk-build` service fetches the Android client, configures the server address
+and HTTPS port, and builds the selected APK and Android JavaDoc. No host Android
+SDK or Android Studio is needed for the build itself.
+
+| `EMS_PROFILE` | TLS trust | Android build |
+| --- | --- | --- |
+| `development` | System CAs and the explicitly exported public server certificate; no user CAs | Debug, automatically signed for testing |
+| `production` (default) | System CAs only; no embedded server certificate | Release, unsigned for separate signing |
 The client repository's `main` branch is used by default; set `ANDROID_CLIENT_REF`
 to a branch, tag or commit to select another revision. Pin a commit for a
 reproducible client build.
 
 Default output paths (relative to the server repository root):
 
-- `dist/enterprise-messages.apk` – Android installation package.
+- `dist/enterprise-messages.apk` – installable development APK.
+- `dist/enterprise-messages-release-unsigned.apk` – unsigned production release APK (must be signed before installation).
 - `dist/android-javadoc/index.html` – Android JavaDoc entry page.
 
 `APK_OUTPUT_DIR` changes the output directory. Both outputs are exported only
@@ -82,17 +94,31 @@ docker compose logs -f apk-build
 `cert-init`, `client-config` and `apk-build` should finish with exit code 0.
 If the APK build has not started, inspect `docker compose logs cert-init client-config`.
 
-Transfer the newly generated APK to the Android device and open it to install.
+Transfer the newly generated development APK or separately signed production APK to the Android device and open it to install.
 Allow installation from the selected file source if Android requests permission.
 The device must be able to reach the configured server (including VPN access if
-required). The generated debug APK already trusts the embedded public certificate;
+required). The development APK already trusts the embedded public certificate;
 no manual system certificate installation is required. Check the client revision's
 `minSdk` if Android rejects the package. Updating an app signed with a different
 key may require uninstalling the old version, which removes its local data and keys.
 
-The generated APK is a debug build for development, demonstrations and testing.
-It also trusts user-installed CAs. For production distribution, use a properly
-signed release build and a certificate trusted by that build.
+Development APKs are for local testing and demonstrations only. In production,
+sign the unsigned release APK on a trusted signing machine with a separate,
+securely stored Android application signing key. Do not use the server TLS
+private key to sign the APK. For example, with Android SDK Build Tools on PATH:
+
+```sh
+zipalign -P 16 -f 4 dist/enterprise-messages-release-unsigned.apk dist/enterprise-messages-release-aligned.apk
+apksigner sign --ks /secure/path/ems-signing.p12 --ks-key-alias ems-android --out dist/enterprise-messages-release.apk dist/enterprise-messages-release-aligned.apk
+apksigner verify --verbose --print-certs dist/enterprise-messages-release.apk
+```
+
+The signing command prompts for the keystore credentials. Use the same signing
+identity for future updates and distribute only the signed release APK through
+a trusted channel. The server and build container do not need the signing key.
+For reproducible release builds, pin `ANDROID_CLIENT_REF` to a reviewed commit.
+Use separate `APK_OUTPUT_DIR` values for development and production to avoid
+confusing existing outputs from different builds.
 
 To regenerate the APK and Android JavaDoc for the same running installation,
 using its current certificate and network settings:
@@ -102,7 +128,7 @@ docker compose run --rm client-config
 docker compose run --rm --build --no-deps apk-build
 ```
 
-Run the second command only if the first succeeds. For changes to the server
+Run the second command only if the first succeeds. For changes to the deployment profile, server
 address, port or certificate, follow [TLS certificate management](#tls-certificate-management)
 and restart the installation before distributing the new APK.
 
@@ -150,7 +176,7 @@ packaged JavaDoc; use the local HTML output when developing in that mode.
 
 ### Android JavaDoc
 
-The `apk-build` service runs `:app:generateJavadocs` after `:app:assembleDebug`
+The `apk-build` service runs `:app:generateJavadocs` after the selected APK build task
 and exports the HTML documentation. Open
 `/android-javadoc/index.html` on the configured HTTPS server URL and use the
 same Swagger credentials. All nested pages and assets
@@ -167,7 +193,7 @@ JavaDoc directory if it differs from `./dist/android-javadoc`.
 
 ## Development mode: hot reload and demo data
 
-Use a `.env` configured for a disposable local development database. To enable
+Use a `.env` with `EMS_PROFILE=development` configured for a disposable local development database. To enable
 Java live reload and automatic demo data, run this from the repository root:
 
 ```powershell
@@ -279,12 +305,13 @@ rows cannot be reconstructed into complete WebSocket packets automatically.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
+| `EMS_PROFILE` | `production` | Select `development` explicitly to allow self-signed TLS and debug APKs. |
 | `TLS_HOST` | `localhost` | DNS name or IPv4 address that Android clients use. Use a reachable server address for physical devices. |
 | `HTTPS_PORT` | `8443` | HTTPS port published on the host and used by Android clients. |
 | `HTTPS_BIND_IP` | `0.0.0.0` | Host interface on which Docker publishes HTTPS. Leave at the default to listen on all interfaces. |
 | `SERVER_PORT` | `8443` | Internal HTTPS port of the backend container. Normally leave unchanged. |
 | `TLS_CERTS_DIR` | `./certs` | Directory containing the private keystore and public certificate. |
-| `TLS_AUTO_REGENERATE_DEV_CERT` | `true` | Automatically replace recognized EMS self-signed certificates when invalid or incompatible with `TLS_HOST`. |
+| `TLS_AUTO_REGENERATE_DEV_CERT` | `true` | Development only: automatically replace recognized EMS self-signed certificates when invalid or incompatible with `TLS_HOST`. |
 
 `TLS_HOST` must be a hostname or IPv4 address, without `https://`, a port or a
 path. Do not use `0.0.0.0` as the client address. `localhost` on a physical
@@ -361,9 +388,9 @@ growth.
 
 ## TLS certificate management
 
-### Automatically generated certificate
+### Automatically generated certificate (development only)
 
-On first startup, `cert-init` creates a self-signed TLS certificate valid for
+With `EMS_PROFILE=development`, on first startup, `cert-init` creates a self-signed TLS certificate valid for
 90 days if no keystore exists. It includes `TLS_HOST` in the certificate's
 Subject Alternative Name (SAN). The public certificate is exported automatically
 and embedded in the generated Android debug APK; the private key stays in
@@ -381,14 +408,14 @@ validity period and SAN against `TLS_HOST`:
   incorrect password or a public PEM without its keystore causes an error rather
   than automatic deletion.
 
-Automatic replacement is enabled by default. Set
+Automatic replacement is enabled by default in development. Set
 `TLS_AUTO_REGENERATE_DEV_CERT=false` in `.env` to disable it; first-time
 certificate generation remains enabled. Certificate checks run when the
 `cert-init` service executes, not continuously while the backend is running.
 
 ### Changing the server address or renewing the certificate
 
-Update `TLS_HOST` in `.env` (and `HTTPS_PORT` if needed), then run:
+Update `TLS_HOST` in `.env` (and `HTTPS_PORT` if needed). When changing profiles, set `EMS_PROFILE` and prepare the appropriate TLS directory first. Then run:
 
 ```sh
 docker compose down
@@ -398,10 +425,10 @@ docker compose logs -f apk-build
 
 The full stop/start ensures that the backend loads the current keystore and the
 Android build uses the corresponding public certificate and network settings.
-With automatic replacement enabled, no manual deletion of EMS-generated TLS
+In development, with automatic replacement enabled, no manual deletion of EMS-generated TLS
 files is required. A change to the HTTPS port alone does not require a new
 certificate if the current one is valid and covers the configured host.
-Use the same procedure to renew an expired automatically generated certificate.
+Use the same procedure to renew an expired development certificate. In production, provision the renewed managed keystore first.
 For uninterrupted service, schedule maintenance before expiry and arrange
 certificate renewal and client distribution in advance; there is no background
 renewal service.
@@ -415,16 +442,22 @@ longer connect after replacement.
 
 ### Managed certificates
 
-For production use, provision a trusted certificate for the chosen hostname in
-a PKCS#12 keystore named `keystore.p12` within `TLS_CERTS_DIR`. The keystore must
-use alias `ems-backend` and the password configured in `TLS_KEYSTORE_PASSWORD`.
-Set `TLS_AUTO_REGENERATE_DEV_CERT=false` for managed installations to prevent
-automatic replacement. The service validates the certificate's validity period
-and SAN and exports the matching public `certificate.pem` from the keystore.
-A certificate that does not pass these checks must be replaced by the
-administrator. Verify the full trust chain separately and arrange renewal before
-expiry. After replacing a managed keystore, follow the full stop/start procedure
-above to reload the backend and regenerate the Android outputs.
+With `EMS_PROFILE=production` (the default), provision a CA-issued TLS server
+certificate for the chosen hostname in a PKCS#12 keystore named `keystore.p12`
+within `TLS_CERTS_DIR`. Include the intermediate certificates needed by clients.
+The keystore must use alias `ems-backend` and the password configured in
+`TLS_KEYSTORE_PASSWORD`. Production refuses a missing or self-issued leaf
+certificate and never generates or replaces a TLS key, regardless of
+`TLS_AUTO_REGENERATE_DEV_CERT`.
+
+The service validates the certificate's validity period and SAN and exports the
+matching public `certificate.pem` for administration. The Android connection
+bundle and release APK contain no server certificate. These startup checks do
+not establish that the chain is trusted by Android: the administrator must
+verify the full chain against Android system CAs and test connectivity. Arrange
+renewal before expiry; after replacing the managed keystore follow the full
+stop/start procedure above. Use a separate TLS directory when changing between
+profiles.
 
 Protect the private key, `.env` file and PostgreSQL backups. Do not distribute
 one shared private key or JWT signing secret to multiple organizations. Only

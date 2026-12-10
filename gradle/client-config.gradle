@@ -9,7 +9,7 @@ import java.security.cert.X509Certificate
 
 tasks.register('exportClientConfig') {
     group = 'distribution'
-    description = 'Export the server URL and public TLS certificate for the Android app.'
+    description = 'Export the Android server URL and, in development only, its public TLS certificate.'
 
     doLast {
         File envFile = file(project.findProperty('clientConfigEnv') ?: '.env')
@@ -27,7 +27,7 @@ tasks.register('exportClientConfig') {
             int eq = line.indexOf('=')
             if (eq < 0) return
             String key = line.substring(0, eq).trim()
-            if (!(key in ['TLS_HOST', 'HTTPS_PORT', 'TLS_CERTS_DIR'])) return
+            if (!(key in ['EMS_PROFILE', 'TLS_HOST', 'HTTPS_PORT', 'TLS_CERTS_DIR'])) return
             String value = line.substring(eq + 1).trim()
             if (value.startsWith('"') || value.startsWith("'")) {
                 String quote = value.substring(0, 1)
@@ -43,6 +43,10 @@ tasks.register('exportClientConfig') {
             env[key] = value
         }
 
+        String profile = env.getOrDefault('EMS_PROFILE', 'production')
+        if (!(profile in ['development', 'production'])) {
+            throw new GradleException('EMS_PROFILE must be development or production')
+        }
         String host = env.getOrDefault('TLS_HOST', 'localhost')
         if (!host || host.length() > 253 || host.contains('://') || host.contains(':')) {
             throw new GradleException('TLS_HOST must be a hostname or IPv4 address, without scheme or port')
@@ -102,6 +106,9 @@ tasks.register('exportClientConfig') {
         }
         if (!matched) throw new GradleException("Certificate SAN does not match TLS_HOST=${host}")
 
+        if (profile == 'production' && cert.subjectX500Principal == cert.issuerX500Principal) {
+            throw new GradleException('Production requires a CA-issued TLS server certificate')
+        }
         String sha256 = MessageDigest.getInstance('SHA-256').digest(cert.encoded).encodeHex().toString()
         String origin = "${host}:${port}"
 
@@ -111,6 +118,7 @@ tasks.register('exportClientConfig') {
         Files.createDirectories(androidRawDir.toPath())
         String androidXml = """<?xml version=\"1.0\" encoding=\"utf-8\"?>
 <resources>
+    <string name=\"deployment_profile\">${profile}</string>
     <string name=\"server_host\">${host}</string>
     <integer name=\"server_port\">${port}</integer>
     <string name=\"server_https_url\">https://${origin}</string>
@@ -118,11 +126,16 @@ tasks.register('exportClientConfig') {
 </resources>
 """
         new File(androidValuesDir, 'server_config.xml').setText(androidXml, 'UTF-8')
-        // network_security_config.xml references this as @raw/devserver (debug only).
-        Files.copy(publicCert.toPath(), new File(androidRawDir, 'devserver.crt').toPath(),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        File exportedCert = new File(androidRawDir, 'devserver.crt')
+        if (profile == 'development') {
+            Files.copy(publicCert.toPath(), exportedCert.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        } else {
+            // Remove a stale development export when switching profiles.
+            Files.deleteIfExists(exportedCert.toPath())
+        }
 
-        logger.lifecycle("Android resources: ${outputDir}/android/res/values/server_config.xml and android/res/raw/devserver.crt")
+        logger.lifecycle("Android resources: ${outputDir}/android/res (${profile})")
         logger.lifecycle("URL: https://${origin}  SHA-256: ${sha256}")
         if (host in ['localhost', '127.0.0.1', '10.0.2.2']) {
             logger.warn('This address may not be reachable from a physical Android device.')

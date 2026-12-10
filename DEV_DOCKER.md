@@ -9,7 +9,8 @@ application (not the Docker container and not the Docker image).
 
 ## Default local development quick start
 
-After configuring `.env` as described in the main README, ensure the selected
+After configuring `.env` as described in the main README, explicitly set
+`EMS_PROFILE=development` and ensure the selected
 Compose project uses a disposable development database before running:
 
 ```powershell
@@ -29,6 +30,7 @@ project root, with an existing `.env` configured for secrets:
 ```powershell
 # Required if another installation exists: isolate Docker resource names,
 # database volume, HTTPS port, TLS directory and Android output directory.
+$env:EMS_PROFILE = "development"
 $env:DB_CONTAINER_NAME = "nnpro-hotdev-db"
 $env:BACKEND_CONTAINER_NAME = "nnpro-hotdev-backend"
 $env:CERT_INIT_CONTAINER_NAME = "nnpro-hotdev-cert-init"

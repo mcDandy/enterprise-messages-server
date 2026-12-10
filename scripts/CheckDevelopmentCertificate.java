@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import javax.security.auth.x500.X500Principal;
 
-/** Checks a TLS identity before reusing or renewing a development keystore. */
+/** Validates the server TLS identity and permits renewal only in development. */
 public class CheckDevelopmentCertificate {
     private static final X500Principal DEVELOPMENT_SUBJECT =
             new X500Principal("CN=localhost, OU=EMS, O=UPCE, C=CZ");
@@ -52,6 +52,19 @@ public class CheckDevelopmentCertificate {
             cert.checkValidity();
         } catch (CertificateExpiredException | CertificateNotYetValidException ex) {
             valid = false;
+        }
+        String profile = System.getenv().getOrDefault("EMS_PROFILE", "production");
+        if (!profile.equals("development") && !profile.equals("production")) {
+            throw new IllegalArgumentException("Invalid EMS_PROFILE");
+        }
+        if (profile.equals("production")) {
+            if (cert.getSubjectX500Principal().equals(cert.getIssuerX500Principal())) {
+                throw new IllegalStateException("Production requires a CA-issued TLS server certificate");
+            }
+            if (!valid || !matchesHost(cert, host, ipv4)) {
+                throw new IllegalStateException("Production TLS certificate is expired, not yet valid or does not match TLS_HOST=" + host);
+            }
+            return;
         }
         if (valid && matchesHost(cert, host, ipv4)) return;
 
