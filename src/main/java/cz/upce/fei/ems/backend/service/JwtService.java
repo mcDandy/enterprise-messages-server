@@ -20,7 +20,7 @@ import java.util.Date;
 @Service
 public class JwtService {
 
-    @Value("${JWT_SECRET:nějáký-Docela-dlouhý-klutz+*Kteryj7Saguestovatblbě6bude}")
+    @Value("${JWT_SECRET}")
     private String secretKey;
 
     @Value("${JWT_EXPIRATION:86400000}")
